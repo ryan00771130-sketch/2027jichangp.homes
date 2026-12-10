@@ -1,0 +1,67 @@
+---
+export interface SeoSchemaProps {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  schemas?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'article',
+  publishedTime = '2027-01-01',
+  modifiedTime = '2027-01-12',
+  schemas = [],
+} = Astro.props as SeoSchemaProps;
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://2027jichangp.homes';
+const canonicalUrl = `${siteOrigin}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
+
+const baseArticleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: publishedTime,
+  dateModified: modifiedTime,
+  author: {
+    '@type': 'Organization',
+    name: '机场P站节点百科编辑部',
+    url: siteOrigin,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: '机场P站 · 2027 节点百科白皮书',
+    url: siteOrigin,
+  },
+  mainEntityOfPage: canonicalUrl,
+};
+
+const allSchemas = [baseArticleSchema, ...schemas];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:site_name" content="机场P站 · 2027 节点百科白皮书" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+
+{allSchemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

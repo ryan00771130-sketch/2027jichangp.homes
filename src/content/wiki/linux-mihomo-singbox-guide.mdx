@@ -1,0 +1,89 @@
+---
+title: "Linux 科学上网教程：Mihomo 与 sing-box 命令行部署、systemd 守护及终端代理（2027）"
+description: "2027 年 Ubuntu、Debian、Arch Linux 桌面与无头服务器代理完整指南，包含 Clash Verge Rev Linux 版、Mihomo 与 sing-box 官方下载、systemd 开机自启、Docker 镜像拉取加速与 6 大 FAQ。"
+category: "Linux 教程"
+updatedAt: "2027-01-12"
+readMinutes: 11
+---
+
+import KbRecommendBox from '../../components/KbRecommendBox.astro';
+
+## 一、Linux 端架构选型：桌面 GUI 与无头服务器 CLI
+
+在 Linux 生态中（Ubuntu 24.04/26.04 LTS、Debian 12/13、Fedora、Arch Linux），代理部署分为两类典型场景：
+1. **Linux 桌面开发机（GNOME / KDE）**：直接安装 **Clash Verge Rev（Linux AppImage / deb / rpm）**，图形化管理订阅、节点与 TUN 虚拟网卡，体验与 [Windows 教程](/wiki/windows-clash-verge-guide/) 和 [macOS 教程](/wiki/macos-clash-verge-stash-guide/) 完全一致。
+2. **无头服务器（Headless Server / WSL2 / 编译机）**：直接部署轻量级单二进制核心 **Mihomo（Clash.Meta）** 或 **sing-box**，配合 `systemd` 后台常驻与 `metacubexd` Web 控制台，内存占用可控制在 30MB 以内。
+
+## 二、官方开源下载链接（支持 x86_64 与 ARM64）
+
+请务必从官方 GitHub Releases 拉取对应 CPU 架构的发行版：
+
+- **Mihomo 核心官方发布页**：[https://github.com/MetaCubeX/mihomo/releases](https://github.com/MetaCubeX/mihomo/releases)（常规服务器选 `mihomo-linux-amd64-compatible-v*.gz`，树莓派/ARM 服务器选 `arm64`）
+- **sing-box 核心官方发布页**：[https://github.com/SagerNet/sing-box/releases](https://github.com/SagerNet/sing-box/releases)
+- **Clash Verge Rev Linux 桌面版**：[https://github.com/clash-verge-rev/clash-verge-rev/releases](https://github.com/clash-verge-rev/clash-verge-rev/releases)（提供 `.deb`、`.rpm` 与 `.AppImage`）
+
+## 三、命令行 5 分钟部署 Mihomo 并配置 systemd 开机自启
+
+在无头 Ubuntu / Debian 服务器上，按以下步骤即可完成标准化部署：
+
+1. **创建配置目录并下载订阅**：
+   执行 `sudo mkdir -p /etc/mihomo`，随后使用 `curl -L -A "clash-verge/v2.0" -o /etc/mihomo/config.yaml "你的专线订阅链接"` 拉取配置文件（注意携带 User-Agent 以确保机场面板返回完整 Mihomo 格式规则）。
+2. **安装二进制文件**：
+   将下载并解压后的 `mihomo` 可执行文件移动至 `/usr/local/bin/mihomo`，并赋予执行权限 `sudo chmod +x /usr/local/bin/mihomo`。
+3. **编写 systemd 服务单元**：
+   新建 `/etc/systemd/system/mihomo.service`，在 `[Service]` 段配置 `ExecStart=/usr/local/bin/mihomo -d /etc/mihomo` 与 `Restart=always`。执行 `sudo systemctl daemon-reload && sudo systemctl enable --now mihomo` 即可实现开机自启与异常自动拉起。
+
+<KbRecommendBox entrySlug="dalaoyun" note="全线 IEPL 专线 + VLESS 协议，适合 Linux 服务器拉取 Docker 镜像、HuggingFace 模型与 GitHub 源码，月付 8 折券 dly88。" />
+
+## 四、配置 Shell 环境变量、Git、APT 与 Docker 代理
+
+Mihomo 默认监听本地 `127.0.0.1:7890`（混合 HTTP/SOCKS5 端口）。为了让终端工具按需走专线，建议在 `~/.bashrc` 或 `~/.zshrc` 中加入快捷开关函数：
+
+- **终端临时加速**：导出 `export http_proxy="http://127.0.0.1:7890" https_proxy="http://127.0.0.1:7890" all_proxy="socks5://127.0.0.1:7890"`，即可让 `curl`、`wget`、`pip`、`npm`、`cargo` 与 `git clone` 瞬间跑满专线带宽。
+- **Docker Daemon 拉取镜像加速**：Docker 守护进程不读取当前 Shell 环境变量。需新建 `/etc/systemd/system/docker.service.d/http-proxy.conf`，在 `[Service]` 中写入 `Environment="HTTP_PROXY=http://127.0.0.1:7890"` 与 `Environment="HTTPS_PROXY=http://127.0.0.1:7890"`，并配置 `NO_PROXY=localhost,127.0.0.1`，执行 `sudo systemctl daemon-reload && sudo systemctl restart docker` 后即可满速 `docker pull`。
+
+## 五、WSL2（Windows Subsystem for Linux）无缝共享宿主机代理
+
+如果你在 Windows 11 上使用 WSL2 进行开发，无需在 Linux 子系统内重复安装 Mihomo：
+1. 在 Windows 端的 Clash Verge Rev 中开启 **TUN 模式**。
+2. 在 Windows 用户目录 `C:\Users\<用户名>\.wslconfig` 中写入 `networkingMode=mirrored` 与 `autoProxy=true`（Windows 11 22H2+ 支持镜像网络模式）。
+3. 重启 WSL（`wsl --shutdown`）后，WSL2 内的所有终端命令、SSH 与 Docker 容器将自动继承宿主机的 IEPL 专线分流，零额外配置。
+
+<KbRecommendBox entrySlug="jilianyun" note="全 IPLC 专线最高 2.5Gbps 带宽，全节点 1x 倍率，拉取大型 AI 模型权重与容器镜像极快。" />
+
+## 六、Linux 定时自动更新订阅与安全加固建议
+
+- **Cron 定时更新订阅**：通过 `crontab -e` 添加每周自动拉取订阅并重载 `systemctl restart mihomo` 的脚本，防止节点端口轮换后失联。
+- **仅监听回环地址**：若服务器拥有公网 IP，务必确保 `config.yaml` 中 `allow-lan: false` 且 `bind-address: 127.0.0.1`，切勿将无鉴权的 7890 端口暴露在公网上导致流量被盗刷。如需全家局域网透明代理，建议直接参考 [OpenWrt 软路由配置教程](/wiki/openwrt-openclash-passwall-guide/)。
+
+## 七、Linux 端高频常见问题（FAQ）
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>1. 执行 curl 拉取订阅时返回 HTML 网页而不是 YAML 配置怎么办？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">这是因为部分机场面板会根据 User-Agent 判断客户端类型。在 curl 命令中加上 <code>-A "clash-verge/v2.0"</code> 或 <code>-A "mihomo"</code> 即可正确下发 YAML 订阅。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>2. 启动 Mihomo 报错提示缺少 Country.mmdb 或 GeoSite.dat 怎么办？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">首次启动时内核会自动从 GitHub 下载 GeoIP 数据库。若当前服务器直连 GitHub 较慢，可先在本地电脑下载好 <code>Country.mmdb</code> 通过 SCP 上传至 <code>/etc/mihomo/</code> 目录。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>3. 如何在纯命令行环境下切换节点和测速？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">在 <code>config.yaml</code> 中启用 <code>external-controller: 127.0.0.1:9090</code>，然后通过本地电脑的 SSH 端口转发（<code>ssh -L 9090:127.0.0.1:9090 user@server</code>），即可在本地浏览器打开 MetaCubeXD 可视化面板轻松切节点。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>4. 为什么 git clone 走 SSH 协议（git@github.com）不走 http_proxy？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">SSH 协议不读取 HTTP 环境变量。可在 <code>~/.ssh/config</code> 中为 <code>Host github.com</code> 配置 <code>ProxyCommand nc -X 5 -x 127.0.0.1:7890 %h %p</code>，即可让 Git SSH 走本地 SOCKS5 代理。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>5. Linux 服务器长期跑代理，选哪家协议最省 CPU？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">VLESS 与 Shadowsocks 加密开销最低，适合低配 ARM 与轻量服务器。推荐 [神行加速](/provider/shenxing-jiasu/)、[幕光加速](/provider/muguang/) 或 [梯子云](/provider/tiziyun/)。</p>
+</details>
+
+<details class="_kb_details">
+  <summary>6. 长期写代码和跑 CI/CD 选哪家专线最稳？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">可查阅我们的 [长期办公与写代码专线选型问答](/qa/most-stable-for-coding-and-remote-work/)，大佬云、极连云与飞V在长连接稳定性方面表现名列前茅。</p>
+</details>

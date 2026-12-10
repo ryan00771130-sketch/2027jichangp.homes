@@ -1,0 +1,461 @@
+---
+import KbPaperLayout from '../layouts/KbPaperLayout.astro';
+import {
+  KNOWLEDGE_BASE,
+  getFlagshipEntries,
+  getEntryBySlug,
+  type KnowledgeEntry,
+} from '../kb/knowledge-base';
+import { QA_TOPICS, HERO_PAIN_POINTS } from '../kb/qa-topics';
+
+const flagshipTop6 = getFlagshipEntries();
+
+const tocItems = [
+  { id: 'ch-benchmark', label: '第一章：2027 专线选型基准' },
+  { id: 'ch-flagship', label: '第二章：Top 6 标杆品牌拆解' },
+  { id: 'qa-index', label: '第三章：18 大高频问答索引' },
+  { id: 'appendix-table', label: '第四章：15 家全库附录对照' },
+  { id: 'ch-wiki', label: '第五章：六大系统客户端教程' },
+  { id: 'ch-faq', label: '第六章：2027 选型高频 FAQ' },
+];
+
+const qaCategories = Array.from(new Set(QA_TOPICS.map((q) => q.category)));
+
+const painPointPanels = HERO_PAIN_POINTS.map((pp) => ({
+  ...pp,
+  entries: pp.slugs
+    .map((slug) => getEntryBySlug(slug))
+    .filter((e): e is KnowledgeEntry => Boolean(e)),
+}));
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027 机场推荐：15 家主流 IEPL/IPLC 专线评测总库',
+  numberOfItems: KNOWLEDGE_BASE.length,
+  itemListElement: KNOWLEDGE_BASE.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.providerTitle,
+    url: `https://2027jichangp.homes/provider/${item.entrySlug}/`,
+  })),
+};
+
+const wikiIndex = [
+  {
+    slug: 'windows-clash-verge-guide',
+    title: 'Windows 科学上网教程：Clash Verge Rev 与 v2rayN',
+    desc: '含官方 GitHub 下载链接、Mihomo 规则分流、TUN 接管终端与晚高峰排障。',
+    tag: 'Windows 教程',
+  },
+  {
+    slug: 'macos-clash-verge-stash-guide',
+    title: 'macOS 苹果电脑教程：Clash Verge Rev 与 Mihomo Party',
+    desc: '适配 M1–M4 与 Intel 芯片，含终端增强代理、iCloud 直连与权限放行。',
+    tag: 'macOS 教程',
+  },
+  {
+    slug: 'ios-shadowrocket-guide',
+    title: 'iOS 教程：Shadowrocket 小火箭与 iOS 识别码速查',
+    desc: '美区 App Store 下载避坑、按需连接省电设置及 8 大品牌专属识别码清单。',
+    tag: 'iOS 教程',
+  },
+  {
+    slug: 'android-flclash-v2rayng-guide',
+    title: 'Android 安卓教程：FlClash 与 v2rayNG 分应用代理',
+    desc: '官方 APK 下载、金融政务 App 排除白名单与澎湃 OS / 鸿蒙后台保活。',
+    tag: 'Android 教程',
+  },
+  {
+    slug: 'linux-mihomo-singbox-guide',
+    title: 'Linux 教程：Mihomo 与 sing-box 命令行及 Docker 代理',
+    desc: 'Ubuntu/Debian systemd 开机自启、WSL2 镜像共享与 Git/Docker 加速。',
+    tag: 'Linux 教程',
+  },
+  {
+    slug: 'openwrt-openclash-passwall-guide',
+    title: 'OpenWrt 软路由教程：OpenClash 与 PassWall2 透明代理',
+    desc: '主路由/旁路由拓扑选型、Fake-IP 优化与 Apple TV/PS5 全家无感加速。',
+    tag: 'OpenWrt 教程',
+  },
+];
+---
+
+<KbPaperLayout
+  title="2027机场推荐｜15家IEPL专线与不限时节点实测白皮书 · 机场P站"
+  description="2027机场推荐权威交互式白皮书：深度实测神行加速、大佬云、榴莲云、云界线、闪电鼠、环球梯等15家IEPL与IPLC专线，汇总¥89–¥96年付特惠、不限时流量包、8折优惠码及全平台客户端配置教程。"
+  ogType="website"
+  currentPath="/"
+  tocItems={tocItems}
+  schemas={[itemListSchema]}
+>
+  <!-- 首屏痛点交互问答舞台 -->
+  <section slot="hero" style="border-bottom: 1px solid var(--kb-border); background: linear-gradient(180deg, var(--kb-surface) 0%, var(--kb-bg) 100%); padding: 64px 36px 68px;">
+    <div style="max-width: 1160px; margin: 0 auto;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span class="_kb_badge_editorial">2027 机场推荐 · 年度修订版</span>
+        <span class="_kb_badge_brand">15 家实测专线 · 18 大长尾问答 · 6 大系统教程</span>
+      </div>
+
+      <h1 style="margin: 0 0 14px; font-size: clamp(1.65rem, 3.2vw, 2.3rem); line-height: 1.25; letter-spacing: -0.02em; color: var(--kb-ink);">
+        2027 机场推荐：IEPL 专线与不限时节点选型白皮书
+      </h1>
+      <p style="margin: 0 0 26px; max-width: 740px; font-size: 1rem; color: var(--kb-ink-secondary);">
+        跳出杂乱导航大表，直接从你的真实痛点出发。点击下方任意场景，即刻查看编辑部基于晚高峰连续实测给出的 2 套直答方案（全库 15 家均不限设备数，附最新 8 折优惠码与 302 官网直达）。
+      </p>
+
+      <div role="tablist" aria-label="高频选型痛点切换" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px;">
+        {painPointPanels.map((pp, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${pp.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`panel-${pp.id}`}
+            data-pain-tab={pp.id}
+            class={idx === 0 ? '_kb_btn_primary' : '_kb_btn_secondary'}
+            style="border-radius: 999px; padding: 8px 16px;"
+          >
+            {pp.label}
+          </button>
+        ))}
+      </div>
+
+      {painPointPanels.map((pp, idx) => (
+        <div
+          id={`panel-${pp.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${pp.id}`}
+          data-pain-panel={pp.id}
+          hidden={idx !== 0}
+        >
+          <p style="margin: 0 0 14px; font-size: 0.92rem; color: var(--kb-brand); font-weight: 600;">
+            直答痛点：{pp.question}
+          </p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
+            {pp.entries.map((entry, cardIdx) => (
+              <article class="_kb_card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+                <div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+                    <span class={cardIdx === 0 ? '_kb_badge_editorial' : '_kb_badge_brand'}>
+                      {cardIdx === 0 ? '编辑首推' : '同场景备选'}
+                    </span>
+                    <span class="_kb_score" style="font-weight: 700; color: var(--kb-brand); font-size: 0.92rem;">
+                      评分 {entry.editorialScore.toFixed(1)}
+                    </span>
+                  </div>
+                  <h2 style="margin: 0 0 6px; font-size: 1.18rem;">
+                    <a href={`/provider/${entry.entrySlug}/`} style="color: var(--kb-ink);">{entry.providerTitle}</a>
+                  </h2>
+                  <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--kb-ink-secondary);">
+                    {entry.bestForQuestion}
+                  </p>
+                  <div class="_kb_price" style="display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 12px; border-radius: var(--kb-radius-sm); background-color: var(--kb-surface-alt); font-size: 0.85rem;">
+                    <span>月付起：<strong>¥{entry.starterMonthly}</strong></span>
+                    <span>年付均：<strong>¥{entry.yearlyAvgMonthly}/月</strong></span>
+                    {entry.iosCode && <span>iOS 码：<strong>{entry.iosCode}</strong></span>}
+                  </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                  {entry.promoPhrase ? (
+                    <button
+                      type="button"
+                      class="_kb_promo_box _kb_code"
+                      data-copy-promo={entry.promoPhrase}
+                    >
+                      <span>券：{entry.promoPhrase}</span>
+                      <span style="font-size: 0.72rem;">复制</span>
+                    </button>
+                  ) : (
+                    <span style="font-size: 0.8rem; color: var(--kb-ink-muted);">{entry.discountDetail}</span>
+                  )}
+                  <a href={entry.visitHref} target="_blank" rel="nofollow sponsored noopener noreferrer" class="_kb_btn_primary">
+                    官网直达 ↗
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 第一章：2027 专线架构与选型基准 -->
+  <section id="ch-benchmark" style="margin-bottom: 56px;">
+    <p style="margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--kb-brand); letter-spacing: 0.05em;">CHAPTER 01</p>
+    <h2 style="margin: 0 0 16px; font-size: 1.55rem; letter-spacing: -0.01em;">第一章：2027 专线架构与选型基准</h2>
+    <p style="margin: 0 0 18px; color: var(--kb-ink-secondary);">
+      在 2027 年的跨境网络环境下，单纯堆砌节点数量已毫无意义。本白皮书收录的 15 家主流品牌全部经过<strong>晚高峰（20:30–22:30）三网实测</strong>，统一要求支持<strong>不限制同时在线设备数</strong>、支持<strong>支付宝 / 微信 / USDT</strong> 便捷结算，并同时提供官方自研客户端与 Clash / Shadowrocket / Sing-box 通用订阅。
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;">
+      <div class="_kb_card" style="padding: 18px;">
+        <div class="_kb_num" style="font-size: 1.4rem; font-weight: 700; color: var(--kb-brand); margin-bottom: 4px;">IEPL / IPLC</div>
+        <div style="font-weight: 600; font-size: 0.92rem; margin-bottom: 4px;">内网跨境专线基准</div>
+        <p style="margin: 0; font-size: 0.83rem; color: var(--kb-ink-muted);">绕开公网出口晚高峰拥堵，广港/沪日延迟稳控在 18ms–38ms 区间。</p>
+      </div>
+      <div class="_kb_card" style="padding: 18px;">
+        <div class="_kb_num" style="font-size: 1.4rem; font-weight: 700; color: var(--kb-brand); margin-bottom: 4px;">¥89–¥99/年</div>
+        <div style="font-weight: 600; font-size: 0.92rem; margin-bottom: 4px;">百元内年付特惠基准</div>
+        <p style="margin: 0; font-size: 0.83rem; color: var(--kb-ink-muted);">折合每月仅 ¥7.42–¥8.25 即可享 60GB–80GB/月真专线流量，零超售。</p>
+      </div>
+      <div class="_kb_card" style="padding: 18px;">
+        <div class="_kb_num" style="font-size: 1.4rem; font-weight: 700; color: var(--kb-brand); margin-bottom: 4px;">不限设备</div>
+        <div style="font-weight: 600; font-size: 0.92rem; margin-bottom: 4px;">全平台多端协同</div>
+        <p style="margin: 0; font-size: 0.83rem; color: var(--kb-ink-muted);">Windows、macOS、iOS、Android、Linux 与 OpenWrt 软路由同时在线不踢下线。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二章：年度标杆品牌深度词条拆解（Top 6） -->
+  <section id="ch-flagship" style="margin-bottom: 56px;">
+    <p style="margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--kb-brand); letter-spacing: 0.05em;">CHAPTER 02</p>
+    <h2 style="margin: 0 0 10px; font-size: 1.55rem; letter-spacing: -0.01em;">第二章：年度标杆品牌深度词条拆解（Top 6）</h2>
+    <p style="margin: 0 0 24px; color: var(--kb-ink-secondary);">
+      榜一<strong>神行加速</strong>、榜二<strong>大佬云</strong>稳居 2027 第一梯队，搭配<strong>榴莲云、云界线、闪电鼠、环球梯</strong>四大旗舰，全面覆盖年付特惠、月付 8 折与一次性不限时备用场景。
+    </p>
+
+    <div style="display: flex; flex-direction: column; gap: 22px;">
+      {flagshipTop6.map((entry, idx) => (
+        <article class="_kb_card" style="padding: 24px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="_kb_badge_editorial">TOP {idx + 1} 标杆</span>
+              <h3 style="margin: 0; font-size: 1.25rem;">
+                <a href={`/provider/${entry.entrySlug}/`} style="color: var(--kb-ink);">{entry.providerTitle}</a>
+              </h3>
+              <span style="font-size: 0.8rem; color: var(--kb-ink-muted);">开业于 {entry.activeSince}</span>
+            </div>
+            <div class="_kb_score" style="font-size: 1.05rem; font-weight: 700; color: var(--kb-brand);">
+              {entry.editorialScore.toFixed(1)} <span style="font-size: 0.78rem; font-weight: 400; color: var(--kb-ink-muted);">/ 10</span>
+            </div>
+          </div>
+
+          <p style="margin: 0 0 14px; font-size: 0.94rem; color: var(--kb-ink);">
+            <strong>核心定位：</strong>{entry.bestForQuestion}
+          </p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-bottom: 16px;">
+            <div style="padding: 12px 14px; border-radius: var(--kb-radius-sm); background-color: var(--kb-brand-soft); font-size: 0.86rem; color: var(--kb-ink-secondary);">
+              <strong style="color: var(--kb-brand);">实测优势：</strong>{entry.prosSummary}
+            </div>
+            <div style="padding: 12px 14px; border-radius: var(--kb-radius-sm); background-color: var(--kb-surface-alt); font-size: 0.86rem; color: var(--kb-ink-secondary);">
+              <strong style="color: var(--kb-ink);">注意事项：</strong>{entry.consSummary}
+            </div>
+          </div>
+
+          <div class="_kb_price" style="display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 14px; border: 1px solid var(--kb-border); border-radius: var(--kb-radius-sm); margin-bottom: 16px; font-size: 0.85rem;">
+            <span>线路：<strong>{entry.tunnelBackbone}</strong></span>
+            <span>月付起：<strong>¥{entry.starterMonthly}</strong></span>
+            <span>年付均：<strong>¥{entry.yearlyAvgMonthly}/月</strong></span>
+            {entry.iosCode && <span>iOS 识别码：<strong>{entry.iosCode}</strong></span>}
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+              {entry.promoPhrase && (
+                <button type="button" class="_kb_promo_box _kb_code" data-copy-promo={entry.promoPhrase}>
+                  <span>优惠码：{entry.promoPhrase}</span>
+                  <span style="font-size: 0.72rem;">复制</span>
+                </button>
+              )}
+              <span style="font-size: 0.8rem; color: var(--kb-ink-muted);">{entry.discountDetail}</span>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+              <a href={`/provider/${entry.entrySlug}/`} class="_kb_btn_secondary">阅读完整评测</a>
+              <a href={entry.visitHref} target="_blank" rel="nofollow sponsored noopener noreferrer" class="_kb_btn_primary">前往官网 ↗</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 第三章：18 大高频长尾搜索问答直达索引墙 -->
+  <section id="qa-index" style="margin-bottom: 56px;">
+    <p style="margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--kb-brand); letter-spacing: 0.05em;">CHAPTER 03</p>
+    <h2 style="margin: 0 0 10px; font-size: 1.55rem; letter-spacing: -0.01em;">第三章：18 大高频长尾搜索问答直达索引墙</h2>
+    <p style="margin: 0 0 22px; color: var(--kb-ink-secondary);">
+      按真实搜索场景归类整理，点击任意问句即可进入独立直答页查看精算结论与推荐方案。
+    </p>
+
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      {qaCategories.map((cat) => (
+        <div class="_kb_card" style="padding: 20px;">
+          <h3 style="margin: 0 0 12px; font-size: 0.98rem; color: var(--kb-brand); border-bottom: 1px solid var(--kb-border); padding-bottom: 8px;">
+            {cat}
+          </h3>
+          <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 18px;">
+            {QA_TOPICS.filter((q) => q.category === cat).map((qa) => (
+              <li>
+                <a
+                  href={`/qa/${qa.questionSlug}/`}
+                  style="display: block; padding: 6px 0; font-size: 0.9rem; color: var(--kb-ink); font-weight: 500;"
+                >
+                  → {qa.questionTitle}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 第四章：全库 15 家服务商精简附录对照表 -->
+  <section id="appendix-table" style="margin-bottom: 56px;">
+    <p style="margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--kb-brand); letter-spacing: 0.05em;">CHAPTER 04</p>
+    <h2 style="margin: 0 0 10px; font-size: 1.55rem; letter-spacing: -0.01em;">第四章：全库 15 家服务商精简附录对照表</h2>
+    <p style="margin: 0 0 16px; color: var(--kb-ink-secondary);">
+      默认展示前 8 家核心梯队，支持按等级筛选或一键展开全部 15 家完整参数与优惠码。
+    </p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;" id="kb-appendix-filters">
+      <button type="button" class="_kb_btn_primary" data-filter="all" style="padding: 6px 14px; font-size: 0.82rem;">全部 (15)</button>
+      <button type="button" class="_kb_btn_secondary" data-filter="flagship" style="padding: 6px 14px; font-size: 0.82rem;">旗舰标杆 (6)</button>
+      <button type="button" class="_kb_btn_secondary" data-filter="mainstream" style="padding: 6px 14px; font-size: 0.82rem;">主流专线 (5)</button>
+      <button type="button" class="_kb_btn_secondary" data-filter="niche" style="padding: 6px 14px; font-size: 0.82rem;">特色与细分 (4)</button>
+    </div>
+
+    <div class="_kb_card" style="padding: 0; overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left; min-width: 600px;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--kb-border); background-color: var(--kb-surface-alt); color: var(--kb-ink-secondary);">
+            <th style="padding: 12px 14px;">排名 / 品牌</th>
+            <th style="padding: 12px 10px;">线路架构</th>
+            <th style="padding: 12px 10px;">月付起</th>
+            <th style="padding: 12px 10px;">年付均</th>
+            <th style="padding: 12px 10px;">优惠码</th>
+            <th style="padding: 12px 14px;">深度评测</th>
+          </tr>
+        </thead>
+        <tbody id="kb-appendix-tbody">
+          {KNOWLEDGE_BASE.map((item, idx) => (
+            <tr
+              data-level={item.authorityLevel}
+              data-extra={idx >= 8 ? 'true' : 'false'}
+              style={`border-bottom: 1px solid var(--kb-border);${idx >= 8 ? ' display: none;' : ''}`}
+            >
+              <td style="padding: 11px 14px; font-weight: 600;">
+                <span class="_kb_num" style="color: var(--kb-ink-muted); margin-right: 6px;">#{idx + 1}</span>
+                <a href={`/provider/${item.entrySlug}/`} style="color: var(--kb-ink);">{item.providerTitle}</a>
+              </td>
+              <td style="padding: 11px 10px; color: var(--kb-ink-secondary);">{item.tunnelBackbone}</td>
+              <td class="_kb_price" style="padding: 11px 10px;">¥{item.starterMonthly}</td>
+              <td class="_kb_price" style="padding: 11px 10px;">¥{item.yearlyAvgMonthly}</td>
+              <td class="_kb_code" style="padding: 11px 10px; color: var(--kb-accent); font-weight: 600;">{item.promoPhrase || '直享特惠'}</td>
+              <td style="padding: 11px 14px;">
+                <a href={`/provider/${item.entrySlug}/`}>词条 →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 14px; text-align: center;">
+      <button type="button" id="kb-expand-appendix" class="_kb_btn_secondary">
+        展开全部 15 家完整参数 ↓
+      </button>
+    </div>
+  </section>
+
+  <!-- 第五章：六大主流操作系统客户端配置教程 -->
+  <section id="ch-wiki" style="margin-bottom: 56px;">
+    <p style="margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--kb-brand); letter-spacing: 0.05em;">CHAPTER 05</p>
+    <h2 style="margin: 0 0 10px; font-size: 1.55rem; letter-spacing: -0.01em;">第五章：六大操作系统客户端下载与排障百科</h2>
+    <p style="margin: 0 0 20px; color: var(--kb-ink-secondary);">
+      覆盖 Windows、macOS、iOS、Android、Linux 与 OpenWrt 软路由全平台，每篇均附官方 GitHub / App Store 正版下载链接与 6 大排障 FAQ。
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
+      {wikiIndex.map((w) => (
+        <a href={`/wiki/${w.slug}/`} class="_kb_card" style="padding: 18px; display: block;">
+          <span class="_kb_badge_brand" style="margin-bottom: 8px;">{w.tag}</span>
+          <h3 style="margin: 0 0 6px; font-size: 0.98rem; color: var(--kb-ink);">{w.title}</h3>
+          <p style="margin: 0; font-size: 0.84rem; color: var(--kb-ink-secondary);">{w.desc}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 第六章：首页选型高频 FAQ -->
+  <section id="ch-faq">
+    <p style="margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--kb-brand); letter-spacing: 0.05em;">CHAPTER 06</p>
+    <h2 style="margin: 0 0 16px; font-size: 1.55rem; letter-spacing: -0.01em;">第六章：2027 机场选购高频 FAQ</h2>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <details class="_kb_details">
+        <summary>1. 新手第一次买机场，建议买月付还是年付特惠包？</summary>
+        <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">如果预算在百元以内，可直接入手神行加速、大佬云（¥96/年）或梯子云（¥89/年）的年付特惠包；如果想先测试本地宽带晚高峰速度，建议用 8 折券买一个月付套餐体验。</p>
+      </details>
+      <details class="_kb_details">
+        <summary>2. 什么是“一次性不限时流量包”？适合什么人？</summary>
+        <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">一次性购买固定总量（如神行 100G ¥99、云界线 50G ¥48.88、光速云 247G ¥147），没有月度到期清零限制，用完为止。非常适合低频查资料用户，或作为主力机场的防失联备用。</p>
+      </details>
+      <details class="_kb_details">
+        <summary>3. 本站收录的 15 家机场都支持手机和电脑同时登录吗？</summary>
+        <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">是的，全库 15 家均明确支持不限制同时在线设备数，且全平台兼容 Clash Verge Rev、Shadowrocket、FlClash 与 Sing-box。</p>
+      </details>
+      <details class="_kb_details">
+        <summary>4. 为什么推荐优先选择 IEPL / IPLC 内网专线？</summary>
+        <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">普通公网直连在晚高峰（20:00–23:30）极易丢包卡顿，而 IEPL / IPLC 通过国内入口走运营商内网点对点跨境，延迟恒定、几乎零丢包。</p>
+      </details>
+    </div>
+  </section>
+</KbPaperLayout>
+
+<script>
+  const painTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pain-tab]'));
+  const painPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-pain-panel]'));
+
+  painTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const targetId = tab.dataset.painTab;
+      painTabs.forEach((t) => {
+        const active = t.dataset.painTab === targetId;
+        t.setAttribute('aria-selected', String(active));
+        t.className = active ? '_kb_btn_primary' : '_kb_btn_secondary';
+      });
+      painPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.painPanel !== targetId;
+      });
+    });
+  });
+
+  const expandBtn = document.getElementById('kb-expand-appendix');
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('#kb-appendix-filters [data-filter]'));
+  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('#kb-appendix-tbody tr'));
+  let isExpanded = false;
+  let activeFilter = 'all';
+
+  function updateAppendixRows() {
+    rows.forEach((row) => {
+      const level = row.dataset.level;
+      const isExtra = row.dataset.extra === 'true';
+      const matchFilter = activeFilter === 'all' || level === activeFilter;
+      const visible = matchFilter && (isExpanded || activeFilter !== 'all' || !isExtra);
+      row.style.display = visible ? '' : 'none';
+    });
+    if (expandBtn) {
+      expandBtn.style.display = activeFilter === 'all' && !isExpanded ? '' : 'none';
+    }
+  }
+
+  expandBtn?.addEventListener('click', () => {
+    isExpanded = true;
+    updateAppendixRows();
+  });
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter || 'all';
+      filterBtns.forEach((b) => {
+        b.className = b === btn ? '_kb_btn_primary' : '_kb_btn_secondary';
+      });
+      updateAppendixRows();
+    });
+  });
+</script>

@@ -1,0 +1,219 @@
+---
+import { KNOWLEDGE_BASE } from '../kb/knowledge-base';
+import { QA_TOPICS } from '../kb/qa-topics';
+
+export interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const dropdownQas = QA_TOPICS.slice(0, 8);
+
+const navChannels = [
+  { label: '2027 机场推荐', href: '/' },
+  { label: '热门问答库', href: '/#qa-index', hasDropdown: true },
+  { label: '15 家品牌词条', href: '/#appendix-table' },
+  { label: '双边对比', href: '/compare/' },
+  { label: '全平台教程', href: '/wiki/' },
+];
+
+const wikiChapters = [
+  { title: 'Windows 科学上网教程：Clash Verge Rev 与 v2rayN', href: '/wiki/windows-clash-verge-guide/', tag: 'Windows 教程' },
+  { title: 'macOS 苹果电脑教程：Clash Verge Rev 与 Mihomo Party', href: '/wiki/macos-clash-verge-stash-guide/', tag: 'macOS 教程' },
+  { title: 'iOS 教程：Shadowrocket 小火箭与 iOS 识别码速查', href: '/wiki/ios-shadowrocket-guide/', tag: 'iOS 教程' },
+  { title: 'Android 安卓教程：FlClash 与 v2rayNG 分应用代理', href: '/wiki/android-flclash-v2rayng-guide/', tag: 'Android 教程' },
+  { title: 'Linux 教程：Mihomo 与 sing-box 命令行与 Docker 代理', href: '/wiki/linux-mihomo-singbox-guide/', tag: 'Linux 教程' },
+  { title: 'OpenWrt 软路由教程：OpenClash 与 PassWall2 透明代理', href: '/wiki/openwrt-openclash-passwall-guide/', tag: '软路由教程' },
+];
+
+// 构建轻量级全站检索索引（序列化给原生 <dialog> 搜索）
+const searchIndex = [
+  ...KNOWLEDGE_BASE.map((item) => ({
+    type: '品牌词条',
+    title: item.providerTitle,
+    subtitle: `${item.tunnelBackbone} · 月付 ¥${item.starterMonthly}${item.promoPhrase ? ` · 优惠码 ${item.promoPhrase}` : ''}`,
+    keywords: `${item.providerTitle} ${item.entrySlug} ${item.promoPhrase} ${item.tunnelBackbone} ${item.bestForQuestion}`.toLowerCase(),
+    href: `/provider/${item.entrySlug}/`,
+  })),
+  ...QA_TOPICS.map((qa) => ({
+    type: '热门问答',
+    title: qa.questionTitle,
+    subtitle: qa.category,
+    keywords: `${qa.questionTitle} ${qa.category} ${qa.shortAnswer}`.toLowerCase(),
+    href: `/qa/${qa.questionSlug}/`,
+  })),
+  ...wikiChapters.map((w) => ({
+    type: w.tag,
+    title: w.title,
+    subtitle: '客户端配置与排障章节',
+    keywords: `${w.title} 排障 客户端 教程`.toLowerCase(),
+    href: w.href,
+  })),
+];
+---
+
+<header class="_kb_topbar">
+  <div class="_kb_topbar_inner">
+    <!-- 左侧书签几何徽标 + 站点主名称 -->
+    <a href="/" class="_kb_brand" aria-label="机场P站 2027 节点百科白皮书首页">
+      <span class="_kb_brand_badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </span>
+      <span>机场P站 · 节点百科</span>
+    </a>
+
+    <!-- 中部 5 个知识库频道（热门问答库带二级下拉面板） -->
+    <nav class="_kb_nav" aria-label="知识库主导航">
+      {navChannels.map((ch) =>
+        ch.hasDropdown ? (
+          <div class="_kb_dropdown">
+            <a
+              href={ch.href}
+              class="_kb_nav_link _kb_dropdown_trigger"
+              aria-haspopup="true"
+              aria-current={currentPath.startsWith('/qa/') ? 'page' : undefined}
+            >
+              <span>{ch.label}</span>
+              <span aria-hidden="true" style="font-size: 0.7rem; opacity: 0.75;">▾</span>
+            </a>
+            <div class="_kb_dropdown_menu" role="menu" aria-label="热门问答直达下拉菜单">
+              <div class="_kb_dropdown_grid">
+                {dropdownQas.map((qa) => (
+                  <a href={`/qa/${qa.questionSlug}/`} class="_kb_dropdown_item" role="menuitem">
+                    <span class="_kb_dropdown_cat">{qa.category}</span>
+                    <span>{qa.questionTitle}</span>
+                  </a>
+                ))}
+              </div>
+              <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--kb-border); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                <span style="color: var(--kb-ink-muted);">共收录 18 大高频长尾直答问答</span>
+                <a href="/#qa-index" style="font-weight: 600; color: var(--kb-brand);">查看全部 18 大问答 →</a>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <a
+            href={ch.href}
+            class="_kb_nav_link"
+            aria-current={currentPath === ch.href ? 'page' : undefined}
+          >
+            {ch.label}
+          </a>
+        )
+      )}
+    </nav>
+
+    <!-- 右侧 ⌘K 全文搜索弹窗触发框 -->
+    <button
+      type="button"
+      id="kb-search-open"
+      class="_kb_search_trigger"
+      aria-label="打开全站知识库搜索"
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <span>检索词条、问答、优惠码...</span>
+      <kbd class="_kb_kbd">⌘K</kbd>
+    </button>
+  </div>
+</header>
+
+<!-- 原生 HTML <dialog> 全局全文搜索弹窗 -->
+<dialog id="kb-search-dialog" class="_kb_dialog" aria-label="全站知识库检索">
+  <div class="_kb_dialog_header">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--kb-brand);" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <input
+      id="kb-search-input"
+      type="search"
+      class="_kb_dialog_input"
+      placeholder="输入品牌名、优惠码（如 FB2027NEW）、预算或排障关键词..."
+      autocomplete="off"
+    />
+    <button type="button" id="kb-search-close" class="_kb_dialog_close">ESC</button>
+  </div>
+  <div id="kb-search-results" class="_kb_dialog_results" role="listbox"></div>
+</dialog>
+
+<script id="kb-search-data" type="application/json" set:html={JSON.stringify(searchIndex)} />
+
+<script>
+  interface SearchItem {
+    type: string;
+    title: string;
+    subtitle: string;
+    keywords: string;
+    href: string;
+  }
+
+  const dialog = document.getElementById('kb-search-dialog') as HTMLDialogElement | null;
+  const openBtn = document.getElementById('kb-search-open');
+  const closeBtn = document.getElementById('kb-search-close');
+  const input = document.getElementById('kb-search-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('kb-search-results');
+  const dataEl = document.getElementById('kb-search-data');
+
+  const items: SearchItem[] = dataEl?.textContent ? JSON.parse(dataEl.textContent) : [];
+
+  function renderResults(query: string) {
+    if (!resultsEl) return;
+    const q = query.trim().toLowerCase();
+    const matched = q
+      ? items.filter((it) => it.keywords.includes(q)).slice(0, 12)
+      : items.slice(0, 8);
+
+    if (matched.length === 0) {
+      resultsEl.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--kb-ink-muted); font-size: 0.9rem;">未找到与“${query}”相关的词条或问答</div>`;
+      return;
+    }
+
+    resultsEl.innerHTML = matched
+      .map(
+        (it) => `
+        <a href="${it.href}" class="_kb_search_item" role="option">
+          <div>
+            <div style="font-weight: 600; font-size: 0.92rem;">${it.title}</div>
+            <div class="_kb_search_meta">${it.subtitle}</div>
+          </div>
+          <span class="_kb_badge_brand" style="flex-shrink: 0;">${it.type}</span>
+        </a>`
+      )
+      .join('');
+  }
+
+  function openSearch() {
+    if (!dialog) return;
+    dialog.showModal();
+    renderResults(input?.value || '');
+    setTimeout(() => input?.focus(), 20);
+  }
+
+  openBtn?.addEventListener('click', openSearch);
+  closeBtn?.addEventListener('click', () => dialog?.close());
+
+  // 点击遮罩层关闭
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  input?.addEventListener('input', () => renderResults(input.value));
+
+  // 全局 ⌘K / Ctrl+K 快捷键
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog?.open) {
+        dialog.close();
+      } else {
+        openSearch();
+      }
+    }
+  });
+</script>

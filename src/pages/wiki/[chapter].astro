@@ -1,0 +1,53 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import KbPaperLayout from '../../layouts/KbPaperLayout.astro';
+import KbBreadcrumb from '../../components/KbBreadcrumb.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('wiki');
+  return entries.map((entry) => ({
+    params: { chapter: entry.slug },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'wiki'>;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await entry.render();
+
+const tocItems = headings
+  .filter((h) => h.depth === 2)
+  .map((h) => ({ id: h.slug, label: h.text }));
+---
+
+<KbPaperLayout
+  title={`${entry.data.title}｜机场P站`}
+  description={entry.data.description}
+  modifiedTime={entry.data.updatedAt}
+  tocItems={tocItems}
+  showAppendixJump={false}
+>
+  <KbBreadcrumb
+    items={[
+      { label: '年度白皮书', href: '/' },
+      { label: '排障百科', href: '/#ch-wiki' },
+      { label: entry.data.title },
+    ]}
+  />
+
+  <header style="margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--kb-border);">
+    <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+      <span class="_kb_badge_brand">{entry.data.category}</span>
+      <span style="font-size: 0.82rem; color: var(--kb-ink-muted);">预计阅读 {entry.data.readMinutes} 分钟 · 更新于 {entry.data.updatedAt}</span>
+    </div>
+    <h1 style="margin: 0 0 10px; font-size: 1.8rem; line-height: 1.3;">{entry.data.title}</h1>
+    <p style="margin: 0; color: var(--kb-ink-secondary);">{entry.data.description}</p>
+  </header>
+
+  <article class="_kb_prose">
+    <Content />
+  </article>
+</KbPaperLayout>

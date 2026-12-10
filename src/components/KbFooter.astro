@@ -1,0 +1,87 @@
+---
+import { KNOWLEDGE_BASE, FEATURED_COMPARE_PAIRS } from '../kb/knowledge-base';
+import { QA_TOPICS } from '../kb/qa-topics';
+
+const qaCol1 = QA_TOPICS.slice(0, 9);
+const qaCol2 = QA_TOPICS.slice(9, 18);
+const flagshipCol = KNOWLEDGE_BASE.slice(0, 8);
+const moreProvidersCol = KNOWLEDGE_BASE.slice(8, 15);
+const wikiLinks = [
+  { label: 'Windows Clash Verge Rev / v2rayN 教程', href: '/wiki/windows-clash-verge-guide/' },
+  { label: 'macOS Clash Verge / Mihomo Party 教程', href: '/wiki/macos-clash-verge-stash-guide/' },
+  { label: 'iOS Shadowrocket 小火箭与识别码教程', href: '/wiki/ios-shadowrocket-guide/' },
+  { label: 'Android FlClash / v2rayNG 分应用教程', href: '/wiki/android-flclash-v2rayng-guide/' },
+  { label: 'Linux Mihomo / sing-box 命令行教程', href: '/wiki/linux-mihomo-singbox-guide/' },
+  { label: 'OpenWrt 软路由 OpenClash / PassWall2 教程', href: '/wiki/openwrt-openclash-passwall-guide/' },
+];
+---
+
+<footer style="border-top: 1px solid var(--kb-border); background-color: var(--kb-surface-alt); margin-top: 64px; padding: 52px 24px 36px;">
+  <div style="max-width: var(--kb-shell-max); margin: 0 auto;">
+    <!-- 5 列百科索引页脚（平铺 50+ 高频长尾内链） -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px; padding-bottom: 36px; border-bottom: 1px solid var(--kb-border);">
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--kb-ink);">
+          热门问答直答（预算与办公）
+        </h3>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.82rem;">
+          {qaCol1.map((qa) => (
+            <li><a href={`/qa/${qa.questionSlug}/`} style="color: var(--kb-ink-secondary);">{qa.questionTitle}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--kb-ink);">
+          热门问答直答（设备与流媒体）
+        </h3>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.82rem;">
+          {qaCol2.map((qa) => (
+            <li><a href={`/qa/${qa.questionSlug}/`} style="color: var(--kb-ink-secondary);">{qa.questionTitle}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--kb-ink);">
+          品牌百科词条（旗舰与主流）
+        </h3>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.82rem;">
+          {flagshipCol.map((p) => (
+            <li><a href={`/provider/${p.entrySlug}/`} style="color: var(--kb-ink-secondary);">{p.providerTitle} 评测词条</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--kb-ink);">
+          品牌百科词条（按量与细分）
+        </h3>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.82rem;">
+          {moreProvidersCol.map((p) => (
+            <li><a href={`/provider/${p.entrySlug}/`} style="color: var(--kb-ink-secondary);">{p.providerTitle} 评测词条</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--kb-ink);">
+          双边对比与排障百科
+        </h3>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.82rem;">
+          {FEATURED_COMPARE_PAIRS.map((pair) => (
+            <li><a href={`/compare/${pair.pairSlug}/`} style="color: var(--kb-ink-secondary);">{pair.title}</a></li>
+          ))}
+          {wikiLinks.map((w) => (
+            <li><a href={w.href} style="color: var(--kb-brand); font-weight: 500;">{w.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div style="padding-top: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--kb-ink-muted);">
+      <span>© 2027 机场P站 · 现代交互式节点百科白皮书与问答决策门户（纯静态架构）</span>
+      <span>数据定期基于晚高峰实测校准 · 仅作技术架构与网络合规研究参考</span>
+    </div>
+  </div>
+</footer>

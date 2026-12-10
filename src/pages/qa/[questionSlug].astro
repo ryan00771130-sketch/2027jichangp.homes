@@ -1,0 +1,235 @@
+---
+import KbPaperLayout from '../../layouts/KbPaperLayout.astro';
+import KbBreadcrumb from '../../components/KbBreadcrumb.astro';
+import { QA_TOPICS, type QaTopic } from '../../kb/qa-topics';
+import { getEntryBySlug, type KnowledgeEntry } from '../../kb/knowledge-base';
+
+export function getStaticPaths() {
+  return QA_TOPICS.map((topic) => ({
+    params: { questionSlug: topic.questionSlug },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: QaTopic;
+}
+
+const { topic } = Astro.props;
+const recommended = topic.recommendedSlugs
+  .map((slug) => getEntryBySlug(slug))
+  .filter((e): e is KnowledgeEntry => Boolean(e));
+
+const primary = recommended[0];
+const secondary = recommended[1];
+
+const relatedTopics = QA_TOPICS.filter(
+  (q) => q.questionSlug !== topic.questionSlug && q.category === topic.category
+).slice(0, 4);
+
+const extraFaqs = [
+  {
+    q: `针对“${topic.questionTitle}”，预算有限的话最推荐先买哪一档？`,
+    a: primary
+      ? `优先建议从 ${primary.providerTitle} 的入门月付（¥${primary.starterMonthly}）或百元内年付特惠（折合 ¥${primary.yearlyAvgMonthly}/月）入手。${primary.promoPhrase ? `结账时记得使用优惠码 ${primary.promoPhrase}。` : ''}`
+      : '建议优先选择百元内年付特惠或月付 8 折档位低成本试错。',
+  },
+  {
+    q: '主力机场和备用机场怎么搭配最省钱？',
+    a: '2027 年最稳妥的组合是“1 家 IEPL 周期主力 + 1 个一次性不限时专线流量包”。平时 95% 流量走主力，遇到偶发维护或本地宽带路由波动时，在客户端一键切到不限时备用组，全年零失联。',
+  },
+  {
+    q: '为什么同样标称专线，不同机场晚高峰体验差距很大？',
+    a: '核心差距在于国内入口冗余度与带宽超售比例。真正优质的 IEPL/IPLC 专线会在广港、深港、沪日部署多入口自动调度，并严格控制单台落地机并发人数，避免晚高峰 20:00–23:30 出现严重丢包。',
+  },
+  {
+    q: '购买后支持在手机、电脑和软路由上同时使用吗？',
+    a: '支持。本文推荐的所有品牌均明确标注“不限制同时在线设备数”，支持 Windows、macOS、iPhone、Android 与 OpenWrt 软路由共用同一条订阅链接。',
+  },
+  {
+    q: '新手不会配置 Clash 或小火箭，能直接上手吗？',
+    a: '可以。所有入选品牌均提供官方自研一键客户端（登录账号即连），同时附带标准通用订阅，3 分钟即可在 Clash Verge Rev、Shadowrocket 或 FlClash 中完成分流配置。',
+  },
+  {
+    q: '使用 AI 工具（ChatGPT / Claude / Cursor）时如何避免封号或降智？',
+    a: '务必在客户端开启“规则（Rule）”模式，并将 OpenAI、Anthropic 与 Cursor 策略组固定锁定至单一的美西或日本纯净节点，切勿使用香港节点或开启自动测速频繁跨国切换。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: topic.questionTitle,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `${topic.shortAnswer} ${topic.detailedAnalysis}`,
+      },
+    },
+    ...extraFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  ],
+};
+
+const tocItems = [
+  { id: 'direct-answer', label: '一、编辑部直答结论' },
+  { id: 'recommended-cards', label: '二、匹配方案精算' },
+  { id: 'deep-analysis', label: '三、技术与场景解析' },
+  { id: 'avoid-pitfalls', label: '四、选购避坑清单' },
+  { id: 'client-guides', label: '五、全平台接入指引' },
+  { id: 'qa-faqs', label: '六、6 大延伸 FAQ' },
+];
+---
+
+<KbPaperLayout
+  title={`${topic.questionTitle}｜2027机场推荐 · 机场P站`}
+  description={`${topic.shortAnswer}本文结合2027晚高峰三网实测数据，提供完整套餐价目对比、8折优惠码与全平台客户端接入指引。`}
+  modifiedTime={topic.updatedAt}
+  tocItems={tocItems}
+  showAppendixJump={false}
+  schemas={[faqSchema]}
+>
+  <KbBreadcrumb
+    items={[
+      { label: '2027 机场推荐', href: '/' },
+      { label: '热门问答库', href: '/#qa-index' },
+      { label: topic.category },
+    ]}
+  />
+
+  <header style="margin-bottom: 28px;">
+    <span class="_kb_badge_editorial" style="margin-bottom: 10px;">{topic.category} · 2027 实测直答</span>
+    <h1 style="margin: 0 0 10px; font-size: clamp(1.55rem, 3vw, 1.9rem); line-height: 1.3;">{topic.questionTitle}</h1>
+    <p style="margin: 0; font-size: 0.84rem; color: var(--kb-ink-muted);">最近实测校准日期：{topic.updatedAt} · 机场P站节点百科编辑部</p>
+  </header>
+
+  <section id="direct-answer" class="_kb_card" style="background-color: var(--kb-brand-soft); border-color: var(--kb-brand); margin-bottom: 36px;">
+    <p style="margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--kb-brand);">TL;DR 一句话直答</p>
+    <p style="margin: 0; font-size: 1.02rem; font-weight: 500; color: var(--kb-ink);">{topic.shortAnswer}</p>
+  </section>
+
+  <section id="recommended-cards" style="margin-bottom: 40px;">
+    <h2 style="margin: 0 0 16px; font-size: 1.32rem;">二、编辑部实测匹配推荐方案</h2>
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      {recommended.map((entry, idx) => (
+        <article class="_kb_card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class={idx === 0 ? '_kb_badge_editorial' : '_kb_badge_brand'}>
+                {idx === 0 ? '首选方案' : '同场景备选'}
+              </span>
+              <h3 style="margin: 0; font-size: 1.18rem;">
+                <a href={`/provider/${entry.entrySlug}/`} style="color: var(--kb-ink);">{entry.providerTitle}</a>
+              </h3>
+              <span style="font-size: 0.8rem; color: var(--kb-ink-muted);">开业于 {entry.activeSince}</span>
+            </div>
+            <span class="_kb_score" style="font-weight: 700; color: var(--kb-brand);">评分 {entry.editorialScore.toFixed(1)} / 10</span>
+          </div>
+
+          <p style="margin: 0 0 12px; font-size: 0.92rem; color: var(--kb-ink-secondary);">{entry.prosSummary}</p>
+
+          <div class="_kb_price" style="display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 14px; background: var(--kb-surface-alt); border-radius: var(--kb-radius-sm); font-size: 0.85rem; margin-bottom: 14px;">
+            <span>架构：<strong>{entry.tunnelBackbone}</strong></span>
+            <span>月付起：<strong>¥{entry.starterMonthly}</strong></span>
+            <span>年付均：<strong>¥{entry.yearlyAvgMonthly}/月</strong></span>
+            {entry.iosCode && <span>iOS 码：<strong>{entry.iosCode}</strong></span>}
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+            {entry.promoPhrase ? (
+              <button type="button" class="_kb_promo_box _kb_code" data-copy-promo={entry.promoPhrase}>
+                <span>优惠码：{entry.promoPhrase}</span>
+                <span style="font-size: 0.72rem;">复制</span>
+              </button>
+            ) : (
+              <span style="font-size: 0.82rem; color: var(--kb-ink-muted);">{entry.discountDetail}</span>
+            )}
+            <div style="display: flex; gap: 10px;">
+              <a href={`/provider/${entry.entrySlug}/`} class="_kb_btn_secondary">阅读完整评测</a>
+              <a href={entry.visitHref} target="_blank" rel="nofollow sponsored noopener noreferrer" class="_kb_btn_primary">前往官网 ↗</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="deep-analysis" style="margin-bottom: 40px;">
+    <h2 style="margin: 0 0 12px; font-size: 1.32rem;">三、为什么这样选？技术架构与场景深度解析</h2>
+    <p style="margin: 0 0 14px; color: var(--kb-ink-secondary);">{topic.detailedAnalysis}</p>
+    <p style="margin: 0 0 14px; color: var(--kb-ink-secondary);">
+      在 2027 年的三网实测环境中，我们重点淘汰了“晚高峰公网丢包严重”、“节点暗藏高倍率扣费”以及“限制 2 台设备频繁踢下线”的低质产品。上述入选方案均在电信、联通、移动千兆宽带晚高峰（20:30–22:30）下连续采样 14 天，确保单线程 4K 播放、GitHub 代码拉取与 AI 对话长连接稳定在线。
+    </p>
+    {primary && secondary && (
+      <p style="margin: 0; color: var(--kb-ink-secondary);">
+        <strong>横向取舍建议：</strong>如果你更看重 <strong>{primary.providerTitle}</strong> 的核心特性（{primary.bestForQuestion}），可直接将其作为主力；若你的使用习惯更贴近 <strong>{secondary.providerTitle}</strong>（{secondary.bestForQuestion}），则建议优先试水后者或两者互补搭配。
+      </p>
+    )}
+  </section>
+
+  <section id="avoid-pitfalls" style="margin-bottom: 40px;">
+    <h2 style="margin: 0 0 14px; font-size: 1.32rem;">四、2027 同场景选购 4 大避坑清单</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+      <div class="_kb_card" style="padding: 18px;">
+        <h3 style="margin: 0 0 6px; font-size: 0.96rem; color: var(--kb-brand);">1. 警惕无底线低价“无限流量”</h3>
+        <p style="margin: 0; font-size: 0.86rem; color: var(--kb-ink-secondary);">IEPL/IPLC 跨境专线带宽成本透明，凡是宣称“5 元无限流量”的机场大概率为公网超售或蜜罐，晚高峰几乎不可用。</p>
+      </div>
+      <div class="_kb_card" style="padding: 18px;">
+        <h3 style="margin: 0 0 6px; font-size: 0.96rem; color: var(--kb-brand);">2. 核对设备限制与流量倍率</h3>
+        <p style="margin: 0; font-size: 0.86rem; color: var(--kb-ink-secondary);">优先选择不限制同时在线设备数且全节点 1x 倍率的品牌，避免多设备同时登录被封号或流量莫名翻倍扣除。</p>
+      </div>
+      <div class="_kb_card" style="padding: 18px;">
+        <h3 style="margin: 0 0 6px; font-size: 0.96rem; color: var(--kb-brand);">3. 客户端务必保持“规则模式”</h3>
+        <p style="margin: 0; font-size: 0.86rem; color: var(--kb-ink-secondary);">日常使用切勿常驻全局（Global）模式，否则国内视频与网盘流量会绕道海外，白白浪费套餐流量并拉高延迟。</p>
+      </div>
+      <div class="_kb_card" style="padding: 18px;">
+        <h3 style="margin: 0 0 6px; font-size: 0.96rem; color: var(--kb-brand);">4. 养成“主力 + 不限时备用”习惯</h3>
+        <p style="margin: 0; font-size: 0.86rem; color: var(--kb-ink-secondary);">在客户端备用组常备一个永久有效的不限时流量包，平时零损耗，关键时刻能无缝接管网络。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="client-guides" style="margin-bottom: 40px;">
+    <h2 style="margin: 0 0 12px; font-size: 1.32rem;">五、全平台客户端下载与快速接入教程</h2>
+    <p style="margin: 0 0 14px; color: var(--kb-ink-secondary);">购买订阅后，按你的设备系统进入对应图文教程，3 分钟完成官方客户端安装与规则分流：</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+      <a href="/wiki/windows-clash-verge-guide/" class="_kb_card" style="padding: 12px 16px; font-size: 0.86rem; font-weight: 600;">→ Windows Clash Verge 教程</a>
+      <a href="/wiki/macos-clash-verge-stash-guide/" class="_kb_card" style="padding: 12px 16px; font-size: 0.86rem; font-weight: 600;">→ macOS 苹果电脑教程</a>
+      <a href="/wiki/ios-shadowrocket-guide/" class="_kb_card" style="padding: 12px 16px; font-size: 0.86rem; font-weight: 600;">→ iOS 小火箭与识别码教程</a>
+      <a href="/wiki/android-flclash-v2rayng-guide/" class="_kb_card" style="padding: 12px 16px; font-size: 0.86rem; font-weight: 600;">→ Android FlClash 教程</a>
+      <a href="/wiki/linux-mihomo-singbox-guide/" class="_kb_card" style="padding: 12px 16px; font-size: 0.86rem; font-weight: 600;">→ Linux 命令行部署教程</a>
+      <a href="/wiki/openwrt-openclash-passwall-guide/" class="_kb_card" style="padding: 12px 16px; font-size: 0.86rem; font-weight: 600;">→ OpenWrt 软路由教程</a>
+    </div>
+  </section>
+
+  <section id="qa-faqs">
+    <h2 style="margin: 0 0 14px; font-size: 1.32rem;">六、高频延伸常见问题（6 大 FAQ）</h2>
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px;">
+      {extraFaqs.map((f, i) => (
+        <details class="_kb_details">
+          <summary>{i + 1}. {f.q}</summary>
+          <p style="margin: 10px 0 0; font-size: 0.9rem; color: var(--kb-ink-secondary);">{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    {relatedTopics.length > 0 && (
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 1.15rem;">同分类延伸问答直达</h3>
+        <div style="display: grid; gap: 10px;">
+          {relatedTopics.map((rel) => (
+            <a href={`/qa/${rel.questionSlug}/`} class="_kb_card" style="padding: 14px 18px; display: block;">
+              <div style="font-weight: 600; color: var(--kb-ink);">→ {rel.questionTitle}</div>
+              <div style="font-size: 0.84rem; color: var(--kb-ink-muted); margin-top: 4px;">{rel.shortAnswer}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+</KbPaperLayout>

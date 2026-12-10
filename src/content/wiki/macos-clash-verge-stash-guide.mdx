@@ -1,0 +1,92 @@
+---
+title: "macOS 苹果电脑科学上网教程：Clash Verge Rev、Mihomo Party 与 Stash 配置（2027）"
+description: "2027 年 Apple Silicon（M1/M2/M3/M4）与 Intel Mac 代理客户端完整指南，包含 Clash Verge Rev 与 Mihomo Party 官方下载、权限放行、终端增强接管、AI 分流与 6 大 FAQ。"
+category: "macOS 教程"
+updatedAt: "2027-01-12"
+readMinutes: 10
+---
+
+import KbRecommendBox from '../../components/KbRecommendBox.astro';
+
+## 一、macOS 客户端选型：Apple Silicon 与 Intel 架构的最佳搭配
+
+在 macOS（Sonoma / Sequoia 及更新版本）上，开源免费的 **Clash Verge Rev** 与 **Mihomo Party** 是绝大多数开发者的主力选择，二者均原生编译了 Apple Silicon（arm64）与 Intel（x64）双架构安装包，内存占用低且原生支持 VLESS、Trojan、Shadowsocks 与 Hysteria2 协议。如果你偏好原生 SwiftUI 质感与 iCloud 多端配置同步（与 iPhone/iPad 无缝联动），则可以考虑 App Store 付费工具 **Stash** 或 **Surge**。
+
+如果你同时还使用 Windows 台式机或安卓手机，欢迎配套阅读 [Windows Clash Verge 教程](/wiki/windows-clash-verge-guide/) 与 [Android FlClash 教程](/wiki/android-flclash-v2rayng-guide/)。
+
+## 二、官方正版下载链接与“已损坏”提示解决方案
+
+请务必通过官方 GitHub Releases 或 Mac App Store 下载正版客户端：
+
+- **Clash Verge Rev（macOS 官方发布页）**：[https://github.com/clash-verge-rev/clash-verge-rev/releases](https://github.com/clash-verge-rev/clash-verge-rev/releases)（M1–M4 芯片选 `aarch64.dmg`，Intel 芯片选 `x64.dmg`）
+- **Mihomo Party（macOS 官方发布页）**：[https://github.com/mihomo-party-org/mihomo-party/releases](https://github.com/mihomo-party-org/mihomo-party/releases)
+- **Stash（Mac App Store 外区）**：[https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349](https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349)
+
+由于开源软件未向苹果缴纳年度公证费，首次拖入“应用程序”文件夹并双击打开时，macOS 可能会弹出“应用已损坏，无法打开”或“无法验证开发者”。只需打开系统自带的 **终端（Terminal）**，执行以下一条隔离属性移除命令即可安全放行：
+
+`sudo xattr -r -d com.apple.quarantine "/Applications/Clash Verge.app"`
+
+输入开机密码（输入时不显示星号，直接回车）后，再次双击图标即可正常启动。
+
+## 三、导入专线订阅与系统代理无感分流
+
+1. 登录你的专线服务商面板（例如 [大佬云评测词条](/provider/dalaoyun/) 或 [神行加速评测词条](/provider/shenxing-jiasu/)），复制 Clash / Mihomo 通用订阅链接。
+2. 在 Clash Verge Rev 左侧点击 **订阅（Profiles）**，粘贴链接并点击导入。建议将自动更新频率设为 `24 小时`，确保节点列表始终与官网同步。
+3. 顶部代理模式保持 **规则（Rule）**，在 **设置（Settings）** 中打开 **系统代理**。此时 Safari、Chrome、Arc、Raycast 与微信均可自动实现国内直连、海外加速。
+
+<KbRecommendBox entrySlug="dalaoyun" note="macOS 开发者写代码与远程办公主力推荐，全线 IEPL 专线不限设备，月付 8 折券 dly88。" />
+
+## 四、开发者必备：macOS TUN 增强模式与终端代理接管
+
+Mac 开发者日常高频使用 `Homebrew`、`git`、`curl`、`npm`、`pip`、`Cargo` 与 `Docker Desktop`。默认情况下，终端并不会自动读取 macOS 系统代理，导致 `brew install` 或 `git push` 极其缓慢。
+
+你有两种优雅的解决方式：
+- **方式一（推荐）：开启 TUN 模式**。在 Clash Verge Rev 设置中先授权安装核心权限（点击核心权限旁的授权图标并输入管理员密码），随后开启 **TUN 模式**。开启后，系统级虚拟网卡会直接接管终端、Docker 容器与所有桌面软件的流量，彻底免去配置环境变量的麻烦。
+- **方式二：在 `~/.zshrc` 中添加快捷别名**。如果你不想常驻 TUN 虚拟网卡，可在 `~/.zshrc` 加入 `alias proxy='export all_proxy=http://127.0.0.1:7897'` 与 `alias unproxy='unset all_proxy'`，需要时在终端敲 `proxy` 即可按需加速。
+
+## 五、Mac 端 iCloud、App Store 与 AI 工具分流技巧
+
+macOS 上开启代理后，最容易踩的两个坑是 **iCloud 照片同步变慢** 与 **Apple Intelligence / ChatGPT 地区报错**：
+- **保持苹果国内 CDN 直连**：优秀的分流规则集会将 `icloud.com.cn` 与苹果国内下载节点设为 `DIRECT`，避免 10GB 的 macOS 系统更新包消耗昂贵的专线流量。
+- **锁定 AI 专用节点**：在代理分组中将 `OpenAI`、`Claude`、`Cursor` 策略组固定指向美西或日本节点。如需原生 IP 纯净度更高的专线，可参考 [极连云评测](/provider/jilianyun/) 或 [飞V FlyV 评测](/provider/feiv/)。
+
+<KbRecommendBox entrySlug="shenxing-jiasu" note="¥96/年特惠 IEPL 专线 + 100G–555G 不限时备用包，Mac 与 iPhone 多端共享无压力，8 折券 sx0077。" />
+
+## 六、合盖休眠断流与网络切换排障指南
+
+MacBook 从公司 Wi-Fi 切换到家庭 Wi-Fi 或手机热点后，偶尔会出现网页转圈但节点测速正常的假死现象：
+- **快速恢复法**：在顶部菜单栏右键 Clash Verge 图标，先关闭再重新打开“系统代理”或“TUN 模式”，即可刷新 macOS 路由表。
+- **排查 DNS 缓存**：若某个海外域名刚更换过 IP 或曾被本地污染，可在终端执行 `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder` 一键清空系统 DNS 缓存。
+- **备好不限时备用线路**：建议在订阅列表里保留一个 [云界线](/provider/yunjiexian/) 或 [环球梯](/provider/huanqiuti/) 的一次性不限时流量包，遇到主力维护时 1 秒切换，不耽误紧急会议与代码提交。
+
+## 七、macOS 端高频常见问题（FAQ）
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>1. M1/M2/M3/M4 芯片的 Mac 应该下载哪个版本？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">请务必选择文件名包含 <code>aarch64</code> 或 <code>arm64</code> 的 DMG 安装包，原生运行无需 Rosetta 2 转译，耗电更低且更流畅。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>2. 开启 TUN 模式后，AirDrop（隔空投送）或局域网打印机失灵怎么办？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">请确认配置中已开启 <code>skip-proxy</code> 或保留 <code>192.168.0.0/16</code>、<code>10.0.0.0/8</code> 等局域网段直连规则，切勿把局域网流量送入代理隧道。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>3. 为什么终端执行 ping google.com 延迟很高，但浏览器打开很快？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">传统 ICMP Ping 不走 HTTP 代理，且在 Fake-IP 模式下返回的只是本地虚拟网卡响应。测试真实代理延迟请使用客户端内置的 URL-Test 或在终端执行 <code>curl -I https://www.google.com</code>。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>4. 如何在 macOS 上同时使用公司内网 VPN 和机场代理？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">同时开启两个 TUN 虚拟网卡容易导致路由表冲突。建议公司内网 VPN 使用系统自带或专用客户端，机场客户端仅开启“系统代理（HTTP/SOCKS5）”模式并将公司内网域名加入直连白名单。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>5. 为什么 Clash Verge 升级后原有订阅消失了？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">大版本跨代升级偶尔会变更配置目录结构。建议平时保留服务商官网书签，遇到异常直接重新导入订阅链接即可，所有节点与分流规则均由云端下发。</p>
+</details>
+
+<details class="_kb_details">
+  <summary>6. 预算 100 元以内，Mac 办公选哪家年付专线最划算？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">可直接参考我们的 [百元以内年付高性价比机场问答](/qa/best-annual-plan-under-100-yuan/)，神行加速、大佬云（¥96/年）与梯子云（¥89/年）均表现优异。</p>
+</details>

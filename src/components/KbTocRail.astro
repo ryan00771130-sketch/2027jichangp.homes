@@ -1,0 +1,106 @@
+---
+export interface TocItem {
+  id: string;
+  label: string;
+}
+
+export interface Props {
+  items: TocItem[];
+  showAppendixJump?: boolean;
+}
+
+const { items, showAppendixJump = true } = Astro.props;
+---
+
+<nav class="_kb_toc_bar" aria-label="本页章节目录导航">
+  <div class="_kb_toc_bar_inner">
+    <ul class="_kb_toc_list" id="kb-toc-list">
+      {items.map((item, idx) => (
+        <li class="_kb_toc_item">
+          <a
+            href={`#${item.id}`}
+            class={`_kb_toc_link${idx === 0 ? ' _kb_is_active' : ''}`}
+            data-toc-target={item.id}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    {showAppendixJump && (
+      <a href="#appendix-table" class="_kb_toc_jump_btn" data-toc-jump="appendix-table">
+        <span>15 家附录表</span>
+        <span aria-hidden="true">↓</span>
+      </a>
+    )}
+  </div>
+</nav>
+
+<script>
+  const tocList = document.getElementById('kb-toc-list');
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-target]'));
+  const jumpBtn = document.querySelector<HTMLAnchorElement>('[data-toc-jump]');
+  const sections = tocLinks
+    .map((link) => document.getElementById(link.dataset.tocTarget || ''))
+    .filter((el): el is HTMLElement => el !== null);
+
+  const HEADER_OFFSET = 136;
+
+  function scrollToSection(id: string) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    history.replaceState(null, '', `#${id}`);
+  }
+
+  function setActive(id: string) {
+    tocLinks.forEach((link) => {
+      const isMatch = link.dataset.tocTarget === id;
+      link.classList.toggle('_kb_is_active', isMatch);
+      if (isMatch && tocList) {
+        const left = link.offsetLeft - tocList.clientWidth / 2 + link.clientWidth / 2;
+        tocList.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
+    });
+  }
+
+  tocLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const id = link.dataset.tocTarget;
+      if (!id) return;
+      e.preventDefault();
+      setActive(id);
+      scrollToSection(id);
+    });
+  });
+
+  jumpBtn?.addEventListener('click', (e) => {
+    const id = jumpBtn.dataset.tocJump;
+    if (!id) return;
+    e.preventDefault();
+    setActive(id);
+    scrollToSection(id);
+  });
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+        if (visible.length > 0 && visible[0].target.id) {
+          setActive(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-140px 0px -65% 0px',
+        threshold: 0,
+      }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>

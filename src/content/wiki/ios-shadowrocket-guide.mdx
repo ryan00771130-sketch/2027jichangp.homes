@@ -1,0 +1,96 @@
+---
+title: "iOS 科学上网教程：Shadowrocket 小火箭下载、iOS识别码导入与按需连接（2027）"
+description: "2027 年 iPhone 与 iPad 最全 Shadowrocket（小火箭）配置指南，详解美区 App Store 下载方式、各品牌专属 iOS 识别码速查、省电分流白名单、按需连接设置及 6 大高频排障 FAQ。"
+category: "iOS 教程"
+updatedAt: "2027-01-12"
+readMinutes: 9
+---
+
+import KbRecommendBox from '../../components/KbRecommendBox.astro';
+
+## 一、iOS 端客户端选型：为什么 Shadowrocket（小火箭）是绝对主流
+
+由于苹果 App Store 的区域审核政策，中国大陆区商店无法直接搜索到代理类工具。在海外区 App Store 中，**Shadowrocket（俗称“小火箭”）** 凭借极低的价格（$2.99 一次性买断）、极低的后台耗电量、全协议兼容（VLESS / Trojan / Shadowsocks / Hysteria2）以及对机场一键导入的完美支持，成为 90% 以上 iPhone 与 iPad 用户的首选。
+
+如果你对更精细的规则脚本与 MITM 抓包有进阶需求，也可以考虑 **Loon**、**Stash** 或 **Quantumult X**。而电脑端用户请移步 [Windows 教程](/wiki/windows-clash-verge-guide/) 或 [macOS 教程](/wiki/macos-clash-verge-stash-guide/)。
+
+## 二、官方正版下载链接与外区 Apple ID 注意事项
+
+请务必仅在 **App Store** 中登录海外区（如美区、港区、台区）Apple ID 下载正版应用，**切勿在系统“设置 → iCloud”中登录陌生共享账号**，以免触发设备锁机风险！
+
+- **Shadowrocket（App Store 官方页）**：[https://apps.apple.com/us/app/shadowrocket/id932747118](https://apps.apple.com/us/app/shadowrocket/id932747118)
+- **Stash（App Store 官方页）**：[https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349](https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349)
+- **Loon（App Store 官方页）**：[https://apps.apple.com/us/app/loon/id1373567447](https://apps.apple.com/us/app/loon/id1373567447)
+
+正确登录步骤：打开桌面蓝色的 **App Store** 图标 → 点击右上角个人头像 → 滑到最底部点击“退出登录” → 登录外区账号下载 Shadowrocket → 下载完成后立刻切回自己的国区账号，完全不影响日常使用与软件更新。
+
+## 三、一键导入订阅与 2027 热门品牌 iOS 识别码速查
+
+目前主流一线专线均支持“Safari 一键导入小火箭”以及通过专属 **iOS 识别码** 在自研客户端或快捷入口快速绑定账号。以下为本百科核验的最新品牌 iOS 识别码清单：
+
+- **[神行加速](/provider/shenxing-jiasu/)**：iOS 识别码 `sxjs`（8 折券 `sx0077`）
+- **[大佬云](/provider/dalaoyun/)**：iOS 识别码 `dly`（月付 8 折券 `dly88`）
+- **[榴莲云](/provider/liulianyun/)**：iOS 识别码 `lly`（8 折券 `ll88`）
+- **[云界线](/provider/yunjiexian/)**：iOS 识别码 `yjx`（8 折券 `yjx888`）
+- **[闪电鼠](/provider/shandianshu/)**：iOS 识别码 `sds`（月付 8 折券 `sd88`）
+- **[环球梯](/provider/huanqiuti/)**：iOS 识别码 `hqt`（8 折券 `HQ66`）
+- **[幕光加速](/provider/muguang/)**：iOS 识别码 `mgjs`（新人 8 折券 `mm88`）
+- **[浪网 WaveNet](/provider/langwang/)**：iOS 识别码 `lw3`（首单 6 折券 `lw888`）
+
+若使用通用订阅链接手动导入：打开 Shadowrocket → 点击右上角 `+` 号 → 类型选择 `Subscribe` → 在 URL 栏粘贴服务商后台复制的订阅地址 → 点击右上角“完成”即可拉取全部节点。
+
+<KbRecommendBox entrySlug="shenxing-jiasu" note="iOS 识别码 sxjs，全线 IEPL 专线 + 不限设备数，iPhone 与 iPad 无缝共用，8 折券 sx0077。" />
+
+## 四、核心省电设置：配置模式（Config）与按需连接（On Demand）
+
+很多新手抱怨“开了小火箭手机发热、耗电快、刷抖音变卡”，99% 是因为全局路由选错了模式：
+
+1. **将全局路由设为“配置（Config）”**：在 Shadowrocket 首页找到 **全局路由（Global Routing）**，务必选择 **配置**，切勿选择“代理（Proxy）”。在配置模式下，国内 App（微信、抖音、支付宝、高德地图）全部直连，不经过任何代理服务器，既省电又不消耗套餐流量。
+2. **开启“按需连接（On Demand）”**：进入底部 **设置（Settings） → 按需连接**，将开关打开。开启后，哪怕你从家里 Wi-Fi 走出门切到 5G 蜂窝网络，或者手机锁屏一夜，小火箭都会在后台自动重连，彻底告别“每次开 YouTube 都要重新点开关”的烦恼。
+3. **开启订阅自动后台更新**：进入 **设置 → 订阅**，勾选“打开时更新”与“自动后台更新”，保证节点端口变动时手机端自动同步。
+
+## 五、iPhone 刷 TikTok、ChatGPT 与 4K 流媒体避坑指南
+
+- **ChatGPT 官方 App**：需使用美区 Apple ID 下载正版 ChatGPT App，并在小火箭中选择延迟稳定的美国或日本节点，避免使用香港节点导致无法登录或报错。
+- **TikTok 国际版**：若仅浏览视频，确保节点为日本、新加坡或美国原生 IP（如 [极连云](/provider/jilianyun/) 或 [榴莲云](/provider/liulianyun/)）；若涉及跨境带货直播，建议直接选购 [光速云](/provider/guangsuyun/) 或 [飞V](/provider/feiv/) 的独立静态原生 IP 定制方案。
+- **连通性测试建议**：在 **设置 → 延迟测试方法** 中，建议将默认的 `TCP` 改为 `CONNECT`（URL 测试），测试结果更能反映晚高峰打开网页的真实响应速度。
+
+<KbRecommendBox entrySlug="yunjiexian" note="iOS 识别码 yjx，提供 ¥48.88 50GB 不限时流量包，非常适合放在小火箭里做防失联备用。" />
+
+## 六、常见断流与节点超时 30 秒排障法
+
+- **检查系统时间**：进入 iPhone 设置 → 通用 → 日期与时间，确保开启“自动设置”。
+- **检查蜂窝网络权限**：确认 Shadowrocket 已获得“无线局域网与蜂窝数据”权限，否则出门切 5G 后无法拉取订阅。
+- **切换节点地区**：若个别香港节点晚高峰负载偏高，轻滑切换至新加坡或日本节点即可瞬间恢复满速。更多苹果端选型可查看 [iPhone 小火箭省心机场问答](/qa/best-for-iphone-shadowrocket/)。
+
+## 七、iOS 端高频常见问题（FAQ）
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>1. 小火箭右上角一直显示 VPN 图标，会很费电吗？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">在“配置（Config）”分流模式下，国内流量全部直连，小火箭后台待机耗电量通常低于全天总电量的 2%–3%，几乎无感。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>2. 点击“一键导入小火箭”没反应怎么办？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">微信或 QQ 内置浏览器会拦截跳转协议。请点击右上角选择“在 Safari 浏览器中打开”，再点击一键导入，或直接复制订阅链接到小火箭中手动添加。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>3. 为什么小火箭提示“添加 VPN 配置”需要输入锁屏密码？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">这是苹果 iOS 系统的安全机制，首次启用任何代理工具都必须由机主通过面容 ID 或锁屏密码授权创建本地 VPN 通道，属于正常现象。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>4. 开了小火箭之后，国内银行 App 或政府政务 App 提示网络异常？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">极少数金融类 App 会检测系统是否挂载了 VPN 图标。使用这类 App 时临时关闭小火箭开关 10 秒即可，操作完毕后再打开。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>5. iPad 和 iPhone 可以共用同一个订阅链接吗？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">完全可以。本百科收录的 15 家主流专线全部不限制设备数，同一条订阅链接可同时导入 iPhone、iPad 与 MacBook。</p>
+</details>
+
+<details class="_kb_details">
+  <summary>6. iOS 识别码具体怎么用？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">部分服务商提供专用的 iOS 自研壳客户端或快捷配置入口，打开 App 后在登录/配置界面填入对应品牌识别码（如神行加速填 <code>sxjs</code>，大佬云填 <code>dly</code>），即可自动关联官方线路与订阅。</p>
+</details>

@@ -1,0 +1,45 @@
+---
+import KbPaperLayout from '../layouts/KbPaperLayout.astro';
+import { KNOWLEDGE_BASE } from '../kb/knowledge-base';
+import { QA_TOPICS } from '../kb/qa-topics';
+
+const topProviders = KNOWLEDGE_BASE.slice(0, 6);
+const topQas = QA_TOPICS.slice(0, 4);
+---
+
+<KbPaperLayout
+  title="404 页面未找到｜2027机场推荐与节点百科白皮书导航 · 机场P站"
+  description="您访问的页面可能已迁移或不存在。请通过下方 2027 机场推荐 15 家主流 IEPL 专线核心评测词条、18 大高频长尾选型问答直答以及 Windows/macOS/iOS/Android/Linux/OpenWrt 六大系统客户端配置教程快速回到目标内容。"
+  showAppendixJump={false}
+>
+  <section class="_kb_card" style="padding: 36px 28px; text-align: center; margin-bottom: 32px;">
+    <span class="_kb_badge_editorial" style="margin-bottom: 12px;">HTTP 404</span>
+    <h1 style="margin: 0 0 12px; font-size: 2rem;">未找到您访问的百科页面</h1>
+    <p style="margin: 0 0 24px; color: var(--kb-ink-secondary);">
+      该链接可能已归档或拼写有误。您可以按 <kbd class="_kb_kbd">⌘K</kbd> 检索全站词条，或从下方热门入口继续浏览。
+    </p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
+      <a href="/" class="_kb_btn_primary">返回 2027 机场推荐首页</a>
+      <a href="/wiki/windows-clash-verge-guide/" class="_kb_btn_secondary">查看客户端配置教程</a>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+    <div class="_kb_card">
+      <h2 style="margin: 0 0 12px; font-size: 1.05rem;">2027 热门品牌评测词条</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.9rem;">
+        {topProviders.map((p) => (
+          <li><a href={`/provider/${p.entrySlug}/`}>→ {p.providerTitle} 深度评测与套餐精算</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="_kb_card">
+      <h2 style="margin: 0 0 12px; font-size: 1.05rem;">高频长尾选型问答</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.9rem;">
+        {topQas.map((q) => (
+          <li><a href={`/qa/${q.questionSlug}/`}>→ {q.questionTitle}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</KbPaperLayout>

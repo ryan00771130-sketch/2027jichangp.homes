@@ -1,0 +1,87 @@
+---
+title: "OpenWrt 软路由科学上网教程：OpenClash 与 PassWall2 下载配置、透明代理与防泄漏（2027）"
+description: "2027 年 OpenWrt 软路由全家透明代理完整教程，涵盖 OpenClash 与 PassWall2 官方开源下载、主路由/旁路由拓扑选型、Fake-IP 分流优化、低配 ARM 性能调优及 6 大 FAQ。"
+category: "OpenWrt 软路由"
+updatedAt: "2027-01-12"
+readMinutes: 11
+---
+
+import KbRecommendBox from '../../components/KbRecommendBox.astro';
+
+## 一、为什么要在家庭网络部署 OpenWrt 软路由透明代理
+
+在每台手机、电脑上单独安装客户端虽然简单，但面对 **Apple TV、PlayStation 5、Nintendo Switch、Meta Quest VR、智能电视** 等无法安装代理软件的客厅设备时，软路由透明代理就成了终极解决方案。只需在家庭网关（如 N100/J4125 x86 软路由、NanoPi R4S/R5S ARM 软路由或支持 OpenWrt 的硬路由）上部署 **OpenClash** 或 **PassWall2**，全屋所有连上 Wi-Fi 的终端即可零配置实现国内外智能分流与 4K 流媒体解锁。
+
+如果你还需要为外出携带的手机电脑配置单机客户端，可配套阅读 [iOS 小火箭教程](/wiki/ios-shadowrocket-guide/) 与 [Android FlClash 教程](/wiki/android-flclash-v2rayng-guide/)。
+
+## 二、OpenClash 与 PassWall2 官方开源下载链接
+
+请务必从官方 GitHub 仓库获取最新 `.ipk` 插件包或将其集成至自编译固件中：
+
+- **OpenClash（基于 Mihomo 内核，规则最全）**：[https://github.com/vernesong/OpenClash/releases](https://github.com/vernesong/OpenClash/releases)
+- **PassWall2（基于 Xray / Sing-box，极其轻量）**：[https://github.com/xiaorouji/openwrt-passwall2/releases](https://github.com/xiaorouji/openwrt-passwall2/releases)
+- **ImmortalWrt 固件官方构建器**：[https://firmware-selector.immortalwrt.org/](https://firmware-selector.immortalwrt.org/)
+
+选型建议：如果软路由内存 ≥ 512MB（如 R4S、N100），首选 **OpenClash**，直接复用机场下发的完整 Mihomo 规则集与流媒体分组；如果是内存 ≤ 256MB 的硬路由，首选 **PassWall2**，内存占用极低且不易 OOM 崩溃。
+
+## 三、主路由模式 vs 旁路由（单臂网关）拓扑选型
+
+新手部署软路由最容易纠结网络拓扑，记住以下黄金法则：
+1. **主路由模式（最稳妥、推荐）**：光猫改桥接 → OpenWrt 软路由直接拨号（PPPoE）并负责 DHCP → 后端接无线 AP（关闭路由功能设为纯 AP 模式）。该架构转发路径最短，彻底杜绝旁路由常见的局域网回流丢包与 IPv6 冲突。
+2. **旁路由模式（不影响全家老小上网）**：保留原有硬路由拨号，将 OpenWrt 的 LAN 口接入主路由，关闭 OpenWrt 的 DHCP 服务并将网关指向主路由。需要科学上网的设备（如 Apple TV、游戏机、工作电脑）只需在 Wi-Fi 设置中手动将网关和 DNS 改为旁路由 IP，即便旁路由折腾重启，家人看电视刷微信也完全不受影响。
+
+<KbRecommendBox entrySlug="shandianshu" note="支持 VLESS + Shadowsocks 双协议，全线 IEPL 专线且不限设备数，软路由 7×24 小时在线极稳，月付 8 折券 sd88。" />
+
+## 四、OpenClash 核心配置：Fake-IP 模式与防 DNS 泄漏
+
+安装好 OpenClash 并确保已下载最新的 **Meta（Mihomo）内核** 后，按以下关键项配置：
+- **运行模式**：选择 **Fake-IP（增强模式）**。相比 Redir-Host，Fake-IP 省去了本地首次 DNS 查询等待时间，网页打开响应速度显著提升，且完美支持游戏机 UDP 转发。
+- **订阅管理**：在 **配置订阅 → 添加** 中粘贴你的专线机场 Clash 订阅链接（如 [神行加速](/provider/shenxing-jiasu/)、[大佬云](/provider/dalaoyun/) 或 [幕光加速](/provider/muguang/)），开启“每天自动更新订阅”，确保入口域名变动时软路由自动同步。
+- **DNS 设置**：启用 **自定义上游 DNS 服务器**，国内组（Default-Nameserver）勾选 `223.5.5.5` 与 `119.29.29.29`，海外组（Fallback）勾选 Cloudflare DoH 或 Google DoH，同时开启“禁止本地 DNS 劫持”以彻底防止 DNS 泄漏。
+
+## 五、低配 ARM 路由性能调优与 1x 倍率专线搭配
+
+软路由全家共享时，多台设备同时看 4K 视频或下载大型游戏会产生极高的并发流量：
+1. **优先选择全节点 1x 倍率专线**：避免因为某个节点暗藏 3x/5x 倍率导致全家一天跑光月流量。本百科收录的 [极连云](/provider/jilianyun/)、[光速云](/provider/guangsuyun/)、[闪跃](/provider/shanyue/) 与 [飞V](/provider/feiv/) 均为全节点 1x 倍率。
+2. **协议与 CPU 匹配**：在入门级 ARM 路由器上，优先选用加密开销极低的 **Shadowsocks** 或 **VLESS** 协议，可轻松跑满 300M–1000M 宽带。
+3. **关闭无关日志**：在 OpenClash 设置中将日志级别调为 `warning` 或 `error`，减少对路由器闪存（eMMC/TF 卡）的频繁读写。
+
+<KbRecommendBox entrySlug="muguang" note="Shadowsocks 协议对 OpenWrt 软路由 CPU 占用极低，全节点 1x 倍率不限设备，新人 8 折券 mm88。" />
+
+## 六、软路由断网急救与双机场高可用切换
+
+软路由一旦配置出错可能导致全屋断网，务必养成两个好习惯：
+- **开启“回退（Fallback）”备用订阅**：在 OpenClash 策略组中额外导入一个 [云界线](/provider/yunjiexian/) 或 [环球梯](/provider/huanqiuti/) 的一次性不限时流量包，当主力线路维护时自动无缝切换。
+- **绕过中国大陆 IP**：在“插件设置 → 访问控制”中勾选“仅代理国外流量（绕过中国大陆 IP）”，这样即便代理内核崩溃，国内微信与网页依然畅通无阻。更多软路由选型可参考 [OpenWrt 软路由机场推荐问答](/qa/best-for-openwrt-soft-router/)。
+
+## 七、OpenWrt 软路由高频常见问题（FAQ）
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>1. 开启 OpenClash 后，为什么内网 NAS、PT 下载或远程桌面无法连接？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">请进入 OpenClash → 覆写设置 → 访问控制，将你的 NAS 或下载机的局域网 IP 加入“不走代理的局域网设备”白名单，彻底放行直连与端口映射。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>2. 为什么软路由开启代理后，PS5 / Switch 联机 NAT 类型变差？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">请确认 OpenClash 已开启 <strong>UDP 流量转发</strong>（Fake-IP TUN 模式下默认支持），并优先选择支持 Full-Cone NAT 的专线节点。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>3. 软路由开启 OpenClash 之后，宽带测速跑不满千兆怎么办？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">这是路由器 CPU 性能瓶颈或未开启硬件/软件流量卸载所致。请检查 OpenWrt 防火墙中的“软件流量分载（Software Flow Offloading）”，但注意部分老版本固件开启流量分载会与透明代理冲突，需实测验证。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>4. OpenClash 与 PassWall2 可以同时安装在同一台软路由上吗？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">可以同时安装，但<strong>严禁同时启动</strong>，否则两者的 iptables / nftables 透明代理规则会互相抢占端口导致全屋断网。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>5. 为什么手机连上软路由 Wi-Fi 后，iCloud 同步或苹果推送变慢？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">请确认订阅规则中已将 <code>GEOSITE,apple-cn</code> 设为 DIRECT 直连，并关闭 OpenClash 中不必要的 IPv6 代理转发，除非你的宽带和机场均原生支持 IPv6。</p>
+</details>
+
+<details class="_kb_details">
+  <summary>6. 软路由全家共享，最推荐哪几家大流量专线？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">家庭多终端并发推荐 [神行加速](/provider/shenxing-jiasu/)（300G/666G 档位）、[榴莲云](/provider/liulianyun/)（420G/800G 档位）与 [飞V](/provider/feiv/)（最高 1.8TB 商业方案），全部不限设备数。</p>
+</details>

@@ -1,0 +1,66 @@
+---
+import KbPaperLayout from '../../layouts/KbPaperLayout.astro';
+import KbBreadcrumb from '../../components/KbBreadcrumb.astro';
+import { FEATURED_COMPARE_PAIRS } from '../../kb/knowledge-base';
+
+const flagshipPairs = FEATURED_COMPARE_PAIRS.slice(0, 15);
+const mainstreamPairs = FEATURED_COMPARE_PAIRS.slice(15);
+
+const tocItems = [
+  { id: 'flagship-pairs', label: 'Top 6 旗舰两两横评 (15组)' },
+  { id: 'mainstream-pairs', label: '主流与特色梯队对比 (5组)' },
+];
+---
+
+<KbPaperLayout
+  title="2027 机场双边对比白皮书聚合页（20 组实测横评）｜机场P站"
+  description="汇总 2027 年神行加速、大佬云、榴莲云、云界线、闪电鼠、环球梯等 15 家主流 IEPL 专线的 20 组双边场景化对比白皮书，助你按预算、协议与大流量需求快速二选一。"
+  currentPath="/compare/"
+  tocItems={tocItems}
+  showAppendixJump={false}
+>
+  <KbBreadcrumb
+    items={[
+      { label: '2027 机场推荐', href: '/' },
+      { label: '双边对比白皮书聚合页' },
+    ]}
+  />
+
+  <header style="margin-bottom: 32px;">
+    <span class="_kb_badge_editorial" style="margin-bottom: 10px;">20 组场景化二选一白皮书</span>
+    <h1 style="margin: 0 0 12px; font-size: clamp(1.6rem, 3vw, 2.05rem); line-height: 1.28;">
+      2027 主流 IEPL 专线双边对比聚合中心
+    </h1>
+    <p style="margin: 0; color: var(--kb-ink-secondary);">
+      纠结两家热门机场怎么选？点击下方任意组合，直接查看线路架构、月付/年付资费、不限时流量包与优缺点并排对照。
+    </p>
+  </header>
+
+  <section id="flagship-pairs" style="margin-bottom: 48px;">
+    <h2 style="margin: 0 0 16px; font-size: 1.35rem;">Top 6 旗舰标杆两两全覆盖横评（15 组）</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+      {flagshipPairs.map((pair) => (
+        <a href={`/compare/${pair.pairSlug}/`} class="_kb_card" style="padding: 20px; display: block;">
+          <div style="font-weight: 600; font-size: 0.98rem; color: var(--kb-ink); margin-bottom: 6px;">
+            VS · {pair.title}
+          </div>
+          <p style="margin: 0; font-size: 0.85rem; color: var(--kb-ink-secondary);">{pair.verdict}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="mainstream-pairs">
+    <h2 style="margin: 0 0 16px; font-size: 1.35rem;">主流与特色梯队精选对比（5 组）</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+      {mainstreamPairs.map((pair) => (
+        <a href={`/compare/${pair.pairSlug}/`} class="_kb_card" style="padding: 20px; display: block;">
+          <div style="font-weight: 600; font-size: 0.98rem; color: var(--kb-ink); margin-bottom: 6px;">
+            VS · {pair.title}
+          </div>
+          <p style="margin: 0; font-size: 0.85rem; color: var(--kb-ink-secondary);">{pair.verdict}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</KbPaperLayout>

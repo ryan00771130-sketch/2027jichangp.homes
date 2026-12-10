@@ -1,0 +1,84 @@
+---
+title: "Android 安卓科学上网教程：FlClash 与 v2rayNG 官方下载、分应用代理与保活（2027）"
+description: "2027 年安卓手机与平板最全科学上网客户端配置教程，提供 FlClash 与 v2rayNG 官方 GitHub APK 下载链接、分应用白名单代理、MIUI/鸿蒙后台保活技巧及 6 大 FAQ。"
+category: "Android 教程"
+updatedAt: "2027-01-12"
+readMinutes: 9
+---
+
+import KbRecommendBox from '../../components/KbRecommendBox.astro';
+
+## 一、Android 端客户端选型：FlClash 与 v2rayNG 怎么选
+
+在 Android 12–16 与鸿蒙（HarmonyOS）生态中，老旧的 Clash for Android 早已停止维护。进入 2027 年，安卓端最受推荐的两款开源客户端是 **FlClash**（基于 Flutter + Mihomo 内核，界面现代且全平台统一）以及 **v2rayNG**（极其轻量、省电、几乎适配所有安卓机型与老旧电视盒子）。
+
+如果你希望直接套用服务商下发的完整分流规则（如 Netflix、OpenAI、YouTube 自动分组），首选 **FlClash**；如果你偏好极简列表、手动挑选节点或需要运行在低配安卓电视盒子上，则推荐 **v2rayNG**。如需配置电脑或苹果设备，请查看 [Windows 教程](/wiki/windows-clash-verge-guide/) 与 [iOS 小火箭教程](/wiki/ios-shadowrocket-guide/)。
+
+## 二、官方 GitHub 正版 APK 下载链接
+
+请直接通过以下开源项目官方 Releases 页面下载正版 APK（现代安卓手机 99% 为 `arm64-v8a` 架构）：
+
+- **FlClash 官方开源发布页**：[https://github.com/chen08209/FlClash/releases](https://github.com/chen08209/FlClash/releases)（下载 `FlClash-x.x.x-android-arm64-v8a.apk`）
+- **v2rayNG 官方开源发布页**：[https://github.com/2dust/v2rayNG/releases](https://github.com/2dust/v2rayNG/releases)（下载 `v2rayNG_x.x.x_arm64-v8a.apk`）
+- **Clash Meta for Android（备选经典版）**：[https://github.com/MetaCubeX/ClashMetaForAndroid/releases](https://github.com/MetaCubeX/ClashMetaForAndroid/releases)
+
+在华为、小米、OPPO、vivo 等国产手机上安装时，系统安全管家可能会弹出“未知来源应用”或“高风险软件”提示（这是国产 ROM 对所有未上架应用商店的开源代理软件的常规拦截），选择“仍要安装”或临时关闭“纯净模式”即可正常完成安装。
+
+## 三、导入专线订阅与开启规则分流
+
+以 **FlClash** 为例，三步即可上手：
+1. 登录你的服务商后台（例如 [神行加速](/provider/shenxing-jiasu/)、[榴莲云](/provider/liulianyun/) 或 [闪电鼠](/provider/shandianshu/)），复制“Clash / Mihomo 通用订阅链接”。
+2. 打开 FlClash，点击底部 **配置（Profiles） → 右下角 `+` 号 → 通过 URL 添加**，粘贴订阅链接并保存，点击该配置使其处于选中状态。
+3. 回到 **仪表盘（Dashboard）**，确认出站模式为 **规则（Rule）**，点击右下角启动按钮并允许安卓系统创建 VPN 连接。连接成功后，状态栏会出现一把小钥匙图标，海外 App 即可秒开。
+
+<KbRecommendBox entrySlug="liulianyun" note="140GB–800GB 超大月流量 + 终身不限时防腐包，安卓手机刷 4K YouTube 与流媒体首选，8 折券 ll88。" />
+
+## 四、安卓独有神器：分应用代理（Per-App Proxy）设置
+
+安卓系统相比 iOS 有一个极其好用的原生特性——**分应用代理（访问控制）**。通过它你可以精确指定哪些 App 走代理、哪些 App 彻底绕过代理：
+- **绕过模式（推荐）**：在 FlClash 的 **设置 → 访问控制** 中开启访问控制，模式选择 **排除所选应用（黑名单）**，勾选中国银行、工商银行、支付宝、微信、交管 12123、铁路 12306 与本地政务 App。这样这些金融政务软件完全感知不到代理存在，绝不会出现验证码刷不出或风控弹窗。
+- **仅代理模式**：如果你只想让 Chrome、Telegram、X（Twitter）、YouTube、Instagram 与 ChatGPT 走专线，选择 **仅允许所选应用（白名单）** 并勾选这几个 App，耗电量还能再降一半。
+
+## 五、国产 ROM（小米澎湃OS / 鸿蒙 / ColorOS）后台防杀保活设置
+
+国产安卓系统为了省电，默认会在锁屏 15 分钟后强制清理后台 VPN 进程，导致锁屏后收不到 Telegram/WhatsApp 消息。务必完成以下两项保活设置：
+1. **关闭电池优化**：长按 FlClash / v2rayNG 桌面图标 → 应用信息 → 省电策略 → 选择 **无限制（允许后台高耗电）**。
+2. **后台任务加锁**：上滑进入多任务卡片界面，长按或下拉 FlClash 卡片，点击 **小锁图标** 将其锁定在内存中，防止一键清理内存时误杀。
+
+<KbRecommendBox entrySlug="shandianshu" note="支持 VLESS + Shadowsocks 双协议，完美适配 FlClash 与 v2rayNG，月付 8 折券 sd88。" />
+
+## 六、移动 5G 切换 Wi-Fi 断流排障与备用方案
+
+外出使用 5G 蜂窝网络时，移动宽带晚高峰容易出现 UDP 丢包。建议优先选用全线 IEPL / IPLC 内网专线（参考 [中国移动宽带晚高峰专线选型问答](/qa/best-for-china-mobile-broadband/)），并在 FlClash 中常备一个 [环球梯](/provider/huanqiuti/)（¥39 30GB 永久包）或 [云界线](/provider/yunjiexian/)（¥48.88 50GB 不限时包）作为防失联备用。
+
+## 七、Android 端高频常见问题（FAQ）
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>1. 安装 APK 时提示“解析包出错”或架构不兼容怎么办？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">请检查下载的文件名是否为 <code>arm64-v8a</code>。极少数 5 年以上的老旧 32 位安卓手机或电视盒子需下载 <code>armeabi-v7a</code> 或 <code>universal</code> 通用版。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>2. 华为鸿蒙（HarmonyOS）手机能正常使用 FlClash 吗？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">HarmonyOS 2/3/4 均完美兼容安卓 APK。安装时在“设置 → 系统和更新 → 纯净模式”中关闭增强防护即可顺利安装。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>3. 为什么 v2rayNG 导入机场订阅后节点显示为空？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">请确认你复制的是“通用 / v2ray 订阅链接”而非 Clash YAML 专用链接；如果是 Clash 格式链接，请直接使用 FlClash 导入。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>4. 安卓手机开热点给电脑或 Switch，能共享手机的代理吗？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">可以。在 FlClash 设置中开启“允许局域网连接（Allow LAN）”，然后让电脑或游戏机连接手机热点，并在 Wi-Fi 高级设置中手动填入手机的局域网 IP 与代理端口（默认 <code>7890</code>）。</p>
+</details>
+
+<details class="_kb_details" style="margin-bottom: 10px;">
+  <summary>5. 为什么手机上打开 Google Play 商店一直转圈？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">请确认已在手机设置中开启谷歌基础服务，并且没有在分应用代理中误将 Google Play 商店或 Google Play Services 加入排除列表。</p>
+</details>
+
+<details class="_kb_details">
+  <summary>6. 手机端刷视频流量消耗很快，哪家大流量套餐最划算？</summary>
+  <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">重度视频用户可优先考虑 [神行加速](/provider/shenxing-jiasu/)（300G/666G 档位叠加 8 折券）、[榴莲云](/provider/liulianyun/)（最高 800GB/月）或 [光速云](/provider/guangsuyun/)（极速 A 版 168GB 半年付仅 ¥94）。</p>
+</details>

@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import KbPaperLayout from '../../layouts/KbPaperLayout.astro';
+import KbBreadcrumb from '../../components/KbBreadcrumb.astro';
+import { KNOWLEDGE_BASE } from '../../kb/knowledge-base';
+
+const wikiEntries = await getCollection('wiki');
+
+const order = [
+  'windows-clash-verge-guide',
+  'macos-clash-verge-stash-guide',
+  'ios-shadowrocket-guide',
+  'android-flclash-v2rayng-guide',
+  'linux-mihomo-singbox-guide',
+  'openwrt-openclash-passwall-guide',
+];
+
+const sortedWiki = [...wikiEntries].sort(
+  (a, b) => order.indexOf(a.slug) - order.indexOf(b.slug)
+);
+
+const top3 = KNOWLEDGE_BASE.slice(0, 3);
+
+const tocItems = [
+  { id: 'os-grid', label: '六大操作系统教程' },
+  { id: 'recommended-lines', label: '全平台兼容专线推荐' },
+  { id: 'wiki-faq', label: '客户端配置高频 FAQ' },
+];
+---
+
+<KbPaperLayout
+  title="2027 全平台科学上网客户端配置教程聚合页（六大系统）｜机场P站"
+  description="汇总 2027 年 Windows、macOS、iOS、Android、Linux 与 OpenWrt 软路由六大操作系统科学上网客户端官方正版下载链接、订阅导入、分流规则、TUN 接管与晚高峰排障完整教程。"
+  currentPath="/wiki/"
+  tocItems={tocItems}
+  showAppendixJump={false}
+>
+  <KbBreadcrumb
+    items={[
+      { label: '2027 机场推荐', href: '/' },
+      { label: '全平台客户端教程聚合页' },
+    ]}
+  />
+
+  <header style="margin-bottom: 32px;">
+    <span class="_kb_badge_editorial" style="margin-bottom: 10px;">六大操作系统全覆盖</span>
+    <h1 style="margin: 0 0 12px; font-size: clamp(1.6rem, 3vw, 2.05rem); line-height: 1.28;">
+      2027 全平台客户端下载与排障教程聚合中心
+    </h1>
+    <p style="margin: 0; color: var(--kb-ink-secondary);">
+      按你的设备系统直接进入对应指南，每篇均包含官方 GitHub / App Store 正版下载链接、规则分流最佳配置与 6 大高频排障 FAQ。
+    </p>
+  </header>
+
+  <section id="os-grid" style="margin-bottom: 48px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      {sortedWiki.map((entry) => (
+        <a href={`/wiki/${entry.slug}/`} class="_kb_card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+              <span class="_kb_badge_brand">{entry.data.category}</span>
+              <span style="font-size: 0.78rem; color: var(--kb-ink-muted);">约 {entry.data.readMinutes} 分钟阅读</span>
+            </div>
+            <h2 style="margin: 0 0 8px; font-size: 1.08rem; color: var(--kb-ink); line-height: 1.4;">
+              {entry.data.title}
+            </h2>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--kb-ink-secondary);">
+              {entry.data.description}
+            </p>
+          </div>
+          <div style="font-size: 0.86rem; font-weight: 600; color: var(--kb-brand);">
+            进入完整图文教程 →
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="recommended-lines" style="margin-bottom: 48px;">
+    <h2 style="margin: 0 0 14px; font-size: 1.35rem;">全平台零门槛兼容的一线专线推荐</h2>
+    <p style="margin: 0 0 18px; color: var(--kb-ink-secondary);">
+      以下品牌均同时提供官方自研客户端与标准通用订阅（兼容 Clash / Shadowrocket / FlClash / Sing-box），且全平台不限制设备数：
+    </p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+      {top3.map((item) => (
+        <div class="_kb_card" style="padding: 20px;">
+          <h3 style="margin: 0 0 6px; font-size: 1.08rem;">
+            <a href={`/provider/${item.entrySlug}/`} style="color: var(--kb-ink);">{item.providerTitle}</a>
+          </h3>
+          <p style="margin: 0 0 12px; font-size: 0.85rem; color: var(--kb-ink-secondary);">{item.tunnelBackbone}</p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href={`/provider/${item.entrySlug}/`} class="_kb_btn_secondary" style="padding: 6px 12px; font-size: 0.82rem;">查看评测</a>
+            <a href={item.visitHref} target="_blank" rel="nofollow sponsored noopener noreferrer" class="_kb_btn_primary" style="padding: 6px 12px; font-size: 0.82rem;">官网直达 ↗</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="wiki-faq">
+    <h2 style="margin: 0 0 14px; font-size: 1.3rem;">客户端选型与通用排障 FAQ</h2>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <details class="_kb_details">
+        <summary>1. 不同设备（Windows / Mac / iPhone / 安卓）可以共用一条订阅链接吗？</summary>
+        <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">完全可以。本站收录的 15 家主流专线均不限同时在线设备数，同一条通用订阅链接可同时导入多台终端。</p>
+      </details>
+      <details class="_kb_details">
+        <summary>2. 小白不想折腾开源客户端怎么办？</summary>
+        <p style="margin: 10px 0 0; color: var(--kb-ink-secondary);">15 家品牌均提供官方自研一键客户端，注册登录后直接点击连接即可使用，无需手动配置规则文件。</p>
+      </details>
+    </div>
+  </section>
+</KbPaperLayout>

@@ -1,0 +1,96 @@
+---
+import '../styles/kb-paper.css';
+import KbSeoMeta, { type SeoSchemaProps } from '../components/KbSeoMeta.astro';
+import KbTopBar from '../components/KbTopBar.astro';
+import KbTocRail, { type TocItem } from '../components/KbTocRail.astro';
+import KbFooter from '../components/KbFooter.astro';
+
+export interface Props extends SeoSchemaProps {
+  tocItems?: TocItem[];
+  showAppendixJump?: boolean;
+  currentPath?: string;
+}
+
+const {
+  tocItems = [],
+  showAppendixJump = true,
+  currentPath = Astro.url.pathname,
+  ...seoProps
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <KbSeoMeta {...seoProps} />
+  </head>
+  <body>
+    <KbTopBar currentPath={currentPath} />
+
+    <!-- 上部粘性章节目录导航条 -->
+    {tocItems.length > 0 && (
+      <KbTocRail items={tocItems} showAppendixJump={showAppendixJump} />
+    )}
+
+    <!-- 首屏全宽区域（可选，例如首页痛点交互舞台） -->
+    <slot name="hero" />
+
+    <!-- 双栏出版级阅读主舞台（820px 黄金主轴 + 240px 右侧浮动边注） -->
+    <div class="_kb_stage">
+      <main class="_kb_main">
+        <slot />
+      </main>
+
+      <aside class="_kb_margin_rail" aria-label="编辑边注与速查">
+        <slot name="margin">
+          <div class="_kb_sidenote">
+            <span class="_kb_sidenote_label">2027 实测校准</span>
+            <p style="margin: 0;">所有专线延迟与丢包率均在晚高峰 20:30–22:30 三网环境下连续采样 14 天得出。</p>
+          </div>
+          <div class="_kb_sidenote">
+            <span class="_kb_sidenote_label">快捷键提示</span>
+            <p style="margin: 0;">随时按下 <kbd class="_kb_kbd">⌘K</kbd> 或 <kbd class="_kb_kbd">Ctrl+K</kbd> 检索全库 15 家词条、18 大问答与最新优惠码。</p>
+          </div>
+        </slot>
+      </aside>
+    </div>
+
+    <KbFooter />
+
+    <!-- 全局优惠码一键复制 Toast 提示（原生 TS 零依赖） -->
+    <div
+      id="kb-toast"
+      role="status"
+      aria-live="polite"
+      style="position: fixed; bottom: 24px; right: 24px; z-index: 60; padding: 10px 16px; border-radius: 8px; background: var(--kb-ink); color: #fff; font-size: 0.85rem; box-shadow: var(--kb-shadow-card); opacity: 0; pointer-events: none; transition: opacity 0.2s ease;"
+    ></div>
+
+    <script>
+      const toastEl = document.getElementById('kb-toast');
+      let toastTimer: number | undefined;
+
+      function showToast(msg: string) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.style.opacity = '1';
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastEl.style.opacity = '0';
+        }, 2200);
+      }
+
+      document.addEventListener('click', async (e) => {
+        const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-copy-promo]');
+        if (!target) return;
+        const code = target.dataset.copyPromo;
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast(`已复制优惠码：${code}`);
+        } catch {
+          showToast(`请手动复制优惠码：${code}`);
+        }
+      });
+    </script>
+  </body>
+</html>

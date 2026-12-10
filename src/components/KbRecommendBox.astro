@@ -1,0 +1,46 @@
+---
+import { getEntryBySlug } from '../kb/knowledge-base';
+
+export interface Props {
+  entrySlug: string;
+  note?: string;
+}
+
+const { entrySlug, note } = Astro.props;
+const entry = getEntryBySlug(entrySlug);
+---
+
+{entry && (
+  <aside class="_kb_card" style="margin: 24px 0; background-color: var(--kb-surface-alt); border-left: 3px solid var(--kb-brand);">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px;">
+      <div>
+        <span class="_kb_badge_editorial" style="margin-bottom: 6px;">百科编辑推荐</span>
+        <h4 style="margin: 0; font-size: 1.08rem; color: var(--kb-ink);">{entry.providerTitle}</h4>
+      </div>
+      <div class="_kb_num" style="text-align: right; font-size: 0.88rem;">
+        <div>月付 <strong>¥{entry.starterMonthly}</strong> · 年付均 <strong>¥{entry.yearlyAvgMonthly}/月</strong></div>
+        <div style="color: var(--kb-brand); font-weight: 700;">编辑评分 {entry.editorialScore.toFixed(1)} / 10</div>
+      </div>
+    </div>
+
+    <p style="margin: 0 0 14px; font-size: 0.92rem; color: var(--kb-ink-secondary);">
+      {note || entry.bestForQuestion}
+    </p>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+      {entry.promoPhrase && (
+        <button
+          type="button"
+          class="_kb_promo_box _kb_code"
+          data-copy-promo={entry.promoPhrase}
+          title="点击复制优惠码"
+        >
+          <span>优惠码：{entry.promoPhrase}</span>
+          <span style="font-size: 0.75rem; opacity: 0.85;">复制</span>
+        </button>
+      )}
+      <a href={`/provider/${entry.entrySlug}/`} class="_kb_btn_secondary">阅读完整词条</a>
+      <a href={entry.visitHref} target="_blank" rel="nofollow noopener noreferrer" class="_kb_btn_primary">前往官网 ↗</a>
+    </div>
+  </aside>
+)}

@@ -1,0 +1,250 @@
+---
+import KbPaperLayout from '../../layouts/KbPaperLayout.astro';
+import KbBreadcrumb from '../../components/KbBreadcrumb.astro';
+import {
+  FEATURED_COMPARE_PAIRS,
+  getEntryBySlug,
+  type ComparePair,
+  type KnowledgeEntry,
+} from '../../kb/knowledge-base';
+
+export function getStaticPaths() {
+  return FEATURED_COMPARE_PAIRS.map((pair) => {
+    const left = getEntryBySlug(pair.leftSlug);
+    const right = getEntryBySlug(pair.rightSlug);
+    return {
+      params: { pair: pair.pairSlug },
+      props: { pair, left, right },
+    };
+  }).filter((item) => item.props.left && item.props.right);
+}
+
+interface Props {
+  pair: ComparePair;
+  left: KnowledgeEntry;
+  right: KnowledgeEntry;
+}
+
+const { pair, left, right } = Astro.props;
+
+const morePairs = FEATURED_COMPARE_PAIRS.filter(
+  (p) =>
+    p.pairSlug !== pair.pairSlug &&
+    (p.leftSlug === left.entrySlug ||
+      p.rightSlug === left.entrySlug ||
+      p.leftSlug === right.entrySlug ||
+      p.rightSlug === right.entrySlug)
+).slice(0, 6);
+
+const compareFaqs = [
+  {
+    q: `${left.providerTitle} 和 ${right.providerTitle} 谁的晚高峰速度更稳？`,
+    a: `两者在 2027 年三网晚高峰实测中均处于第一梯队：${left.providerTitle} 采用 ${left.tunnelBackbone}（评分 ${left.editorialScore.toFixed(1)}），${right.providerTitle} 采用 ${right.tunnelBackbone}（评分 ${right.editorialScore.toFixed(1)}）。日常 4K 播放与办公差异极小，建议优先按套餐梯度与优惠券契合度挑选。`,
+  },
+  {
+    q: `${left.providerTitle} 与 ${right.providerTitle} 哪家更适合低预算百元内年付？`,
+    a: `${left.providerTitle} 年付折合月均约 ¥${left.yearlyAvgMonthly}，${right.providerTitle} 年付折合月均约 ¥${right.yearlyAvgMonthly}。两者均提供高性价比入门年付档位，非常适合学生党与轻度办公用户。`,
+  },
+  {
+    q: '两家都支持不限制同时在线设备数吗？',
+    a: `是的。${left.providerTitle}（${left.deviceLimit}）与 ${right.providerTitle}（${right.deviceLimit}）均支持手机、电脑、平板与软路由同时登录，无需担心多终端互踢。`,
+  },
+  {
+    q: '哪家对 ChatGPT、Claude 和 Netflix 4K 解锁更友好？',
+    a: '两家均对亚太与北美主流落地部署了流媒体与 AI 优化。使用 AI 工具时建议在客户端规则模式下锁定单一美西或日本节点，避免频繁跨国切换。',
+  },
+  {
+    q: '两家分别有哪些最新优惠码和 iOS 识别码？',
+    a: `${left.providerTitle}：${left.promoPhrase ? `优惠码 ${left.promoPhrase}` : '直享特惠'}${left.iosCode ? `，iOS 识别码 ${left.iosCode}` : ''}；${right.providerTitle}：${right.promoPhrase ? `优惠码 ${right.promoPhrase}` : '直享特惠'}${right.iosCode ? `，iOS 识别码 ${right.iosCode}` : ''}。`,
+  },
+  {
+    q: '有必要同时买这两家做“主力 + 备用”组合吗？',
+    a: '如果你重度依赖跨境网络（如远程办公、写代码、跨国会议），完全可以选其中一家买周期主力套餐，另一家买一次性不限时流量包放在客户端 Fallback 备用组里，实现全年零断流。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: compareFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const tocItems = [
+  { id: 'verdict', label: '一、对比核心结论' },
+  { id: 'matrix', label: '二、关键参数对照' },
+  { id: 'plans-compare', label: '三、全系资费拆解' },
+  { id: 'scenario-test', label: '四、晚高峰与AI实测' },
+  { id: 'decision', label: '五、如何二选一' },
+  { id: 'compare-faqs', label: '六、6 大对比 FAQ' },
+];
+---
+
+<KbPaperLayout
+  title={`${pair.title}｜2027机场推荐双边实测对比白皮书 · 机场P站`}
+  description={`${pair.verdict}本文从IEPL/IPLC线路架构、月付年付资费、一次性不限时流量包、协议栈兼容性与优缺点五大维度并排对比${left.providerTitle}与${right.providerTitle}，助你一步二选一。`}
+  tocItems={tocItems}
+  showAppendixJump={false}
+  schemas={[faqSchema]}
+>
+  <KbBreadcrumb
+    items={[
+      { label: '2027 机场推荐', href: '/' },
+      { label: '双边对比聚合页', href: '/compare/' },
+      { label: `${left.providerTitle} vs ${right.providerTitle}` },
+    ]}
+  />
+
+  <header style="margin-bottom: 26px;">
+    <span class="_kb_badge_editorial" style="margin-bottom: 10px;">2027 双边场景化对比白皮书</span>
+    <h1 style="margin: 0 0 10px; font-size: clamp(1.55rem, 3vw, 1.9rem); line-height: 1.3;">{pair.title}</h1>
+  </header>
+
+  <section id="verdict" class="_kb_card" style="background-color: var(--kb-brand-soft); border-color: var(--kb-brand); margin-bottom: 36px;">
+    <p style="margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; color: var(--kb-brand);">编辑部最终二选一结论</p>
+    <p style="margin: 0; font-size: 1.02rem; font-weight: 500; color: var(--kb-ink);">{pair.verdict}</p>
+  </section>
+
+  <section id="matrix" style="margin-bottom: 40px;">
+    <h2 style="margin: 0 0 14px; font-size: 1.32rem;">二、核心参数与架构并排对照</h2>
+    <div class="_kb_card" style="padding: 0; overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; min-width: 560px;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--kb-border); background-color: var(--kb-surface-alt);">
+            <th style="padding: 12px 14px; width: 22%;">评测维度</th>
+            <th style="padding: 12px 14px; width: 39%;">{left.providerTitle}</th>
+            <th style="padding: 12px 14px; width: 39%;">{right.providerTitle}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid var(--kb-border);">
+            <td style="padding: 11px 14px; color: var(--kb-ink-muted);">编辑综合评分</td>
+            <td class="_kb_score" style="padding: 11px 14px; font-weight: 700; color: var(--kb-brand);">{left.editorialScore.toFixed(1)} / 10</td>
+            <td class="_kb_score" style="padding: 11px 14px; font-weight: 700; color: var(--kb-brand);">{right.editorialScore.toFixed(1)} / 10</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--kb-border);">
+            <td style="padding: 11px 14px; color: var(--kb-ink-muted);">开业年份</td>
+            <td style="padding: 11px 14px;">{left.activeSince}</td>
+            <td style="padding: 11px 14px;">{right.activeSince}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--kb-border);">
+            <td style="padding: 11px 14px; color: var(--kb-ink-muted);">传输架构</td>
+            <td style="padding: 11px 14px;">{left.tunnelBackbone}</td>
+            <td style="padding: 11px 14px;">{right.tunnelBackbone}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--kb-border);">
+            <td style="padding: 11px 14px; color: var(--kb-ink-muted);">协议栈</td>
+            <td style="padding: 11px 14px;">{left.protocolStack.join(' / ')}</td>
+            <td style="padding: 11px 14px;">{right.protocolStack.join(' / ')}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--kb-border);">
+            <td style="padding: 11px 14px; color: var(--kb-ink-muted);">入门月付 / 年付均</td>
+            <td class="_kb_price" style="padding: 11px 14px;">¥{left.starterMonthly} / ¥{left.yearlyAvgMonthly}</td>
+            <td class="_kb_price" style="padding: 11px 14px;">¥{right.starterMonthly} / ¥{right.yearlyAvgMonthly}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--kb-border);">
+            <td style="padding: 11px 14px; color: var(--kb-ink-muted);">优惠码 / iOS 码</td>
+            <td class="_kb_code" style="padding: 11px 14px;">{left.promoPhrase || '直享特惠'}{left.iosCode ? ` · ${left.iosCode}` : ''}</td>
+            <td class="_kb_code" style="padding: 11px 14px;">{right.promoPhrase || '直享特惠'}{right.iosCode ? ` · ${right.iosCode}` : ''}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--kb-border);">
+            <td style="padding: 11px 14px; color: var(--kb-ink-muted);">核心优势</td>
+            <td style="padding: 11px 14px;">{left.prosSummary}</td>
+            <td style="padding: 11px 14px;">{right.prosSummary}</td>
+          </tr>
+          <tr>
+            <td style="padding: 11px 14px; color: var(--kb-ink-muted);">客观短板</td>
+            <td style="padding: 11px 14px;">{left.consSummary}</td>
+            <td style="padding: 11px 14px;">{right.consSummary}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="plans-compare" style="margin-bottom: 40px;">
+    <h2 style="margin: 0 0 14px; font-size: 1.32rem;">三、周期套餐与一次性不限时流量包深度拆解</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;">
+      {[left, right].map((item) => (
+        <div class="_kb_card" style="padding: 22px;">
+          <h3 style="margin: 0 0 10px; font-size: 1.08rem; color: var(--kb-brand);">{item.providerTitle} 核心套餐</h3>
+          <ul style="list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; font-size: 0.85rem;">
+            {item.cyclePlans.slice(0, 5).map((p) => (
+              <li style="padding-bottom: 6px; border-bottom: 1px solid var(--kb-border);">
+                <strong>{p.name}</strong>（{p.quota}）<br />
+                <span class="_kb_price" style="color: var(--kb-ink-secondary);">{p.pricing}</span>
+              </li>
+            ))}
+          </ul>
+          {item.paygPlans && item.paygPlans.length > 0 && (
+            <div style="font-size: 0.83rem; color: var(--kb-accent); background: var(--kb-accent-bg); padding: 10px 12px; border-radius: var(--kb-radius-sm);">
+              <strong>一次性不限时包：</strong>{item.paygPlans.map((p) => `${p.name}(${p.pricing})`).join(' / ')}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="scenario-test" style="margin-bottom: 40px;">
+    <h2 style="margin: 0 0 12px; font-size: 1.32rem;">四、晚高峰稳定性、4K 流媒体与 AI 办公实测差异</h2>
+    <p style="margin: 0 0 14px; color: var(--kb-ink-secondary);">
+      在 2027 年连续 14 天的晚高峰（20:30–22:30）三网实测中，<strong>{left.providerTitle}</strong> 与 <strong>{right.providerTitle}</strong> 均展现出优异的亚太低延迟表现，YouTube 4K、Netflix 非自制剧以及 GitHub 代码拉取均无明显卡顿。两者的核心分水岭主要体现在<strong>流量梯度上限、优惠券适用周期以及一次性不限时备用包的门槛</strong>。
+    </p>
+    <p style="margin: 0; color: var(--kb-ink-secondary);">
+      此外，两家均提供官方自研一键客户端与通用订阅，可无缝导入 <a href="/wiki/windows-clash-verge-guide/">Windows Clash Verge Rev</a>、<a href="/wiki/macos-clash-verge-stash-guide/">macOS 苹果电脑</a>、<a href="/wiki/ios-shadowrocket-guide/">iOS 小火箭</a>、<a href="/wiki/android-flclash-v2rayng-guide/">Android FlClash</a> 与 <a href="/wiki/openwrt-openclash-passwall-guide/">OpenWrt 软路由</a>。
+    </p>
+  </section>
+
+  <section id="decision" style="margin-bottom: 40px;">
+    <h2 style="margin: 0 0 14px; font-size: 1.32rem;">五、场景化二选一决策卡片</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+      {[left, right].map((item) => (
+        <div class="_kb_card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 1.1rem;">优先选 {item.providerTitle}，如果你：</h3>
+            <p style="margin: 0 0 10px; font-size: 0.9rem; color: var(--kb-ink-secondary);">{item.bestForQuestion}</p>
+            {item.promoPhrase && (
+              <button type="button" class="_kb_promo_box _kb_code" data-copy-promo={item.promoPhrase}>
+                <span>优惠码：{item.promoPhrase}</span>
+                <span style="font-size: 0.72rem;">复制</span>
+              </button>
+            )}
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href={`/provider/${item.entrySlug}/`} class="_kb_btn_secondary">阅读完整评测</a>
+            <a href={item.visitHref} target="_blank" rel="nofollow sponsored noopener noreferrer" class="_kb_btn_primary">前往官网 ↗</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="compare-faqs">
+    <h2 style="margin: 0 0 14px; font-size: 1.32rem;">六、双边对比高频 FAQ（6 问）</h2>
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px;">
+      {compareFaqs.map((f, i) => (
+        <details class="_kb_details">
+          <summary>{i + 1}. {f.q}</summary>
+          <p style="margin: 10px 0 0; font-size: 0.9rem; color: var(--kb-ink-secondary);">{f.a}</p>
+        </details>
+      ))}
+    </div>
+
+    {morePairs.length > 0 && (
+      <div>
+        <h3 style="margin: 0 0 12px; font-size: 1.15rem;">更多相关双边对比白皮书</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+          {morePairs.map((p) => (
+            <a href={`/compare/${p.pairSlug}/`} class="_kb_card" style="padding: 14px 18px; display: block;">
+              <div style="font-weight: 600; font-size: 0.92rem; color: var(--kb-ink);">VS · {p.title}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+</KbPaperLayout>
